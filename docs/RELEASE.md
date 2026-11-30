@@ -72,6 +72,8 @@ What users are told:
 
 Hashes still decide what the app will replace. The version only explains the result.
 
+Pass `-Platform Win` (or `Mac`) to publish one platform. The other is left out of the manifest, so its staged bundles need no baseline and the app tells those users the release does not support them yet. The manual ZIPs for both platforms are still uploaded. Publish the same version again without `-Platform` to add the other platform later.
+
 Pass `-GameBuild` more than once when a release supports several game builds, for example `-GameBuild 27.1.1, 27.1.2`.
 
 ## Publishing 1.1.0 retrospectively

@@ -143,6 +143,9 @@ enum Command {
         /// Game build this release supports. Repeat for several.
         #[arg(long = "game-build", required = true)]
         game_builds: Vec<String>,
+        /// Platform to publish (win or mac). Repeat for several. Defaults to both.
+        #[arg(long = "platform")]
+        platforms: Vec<String>,
         /// The manifest currently published, if there is one.
         #[arg(long)]
         previous: Option<PathBuf>,
@@ -425,6 +428,7 @@ fn run(command: Command) -> Result<()> {
             work_dir,
             baselines,
             game_builds,
+            platforms,
             previous,
             changelog,
             history,
@@ -445,6 +449,14 @@ fn run(command: Command) -> Result<()> {
                         .ok_or_else(|| Error::other(format!("--history expects VERSION=FOLDER, got '{item}'.")))
                 })
                 .collect::<Result<Vec<_>>>()?;
+            let platforms = if platforms.is_empty() {
+                vec![Platform::Win, Platform::Mac]
+            } else {
+                platforms
+                    .iter()
+                    .map(|value| Platform::parse(value).ok_or_else(|| Error::other(format!("Unknown platform '{value}'."))))
+                    .collect::<Result<Vec<_>>>()?
+            };
             let date = date.unwrap_or_else(util::today_utc);
             let output = publish::build_manifest(&BuildInput {
                 version: &version,
@@ -455,6 +467,7 @@ fn run(command: Command) -> Result<()> {
                 work_dir: work_dir.as_deref(),
                 baselines: &baselines,
                 game_builds: &game_builds,
+                platforms: &platforms,
                 previous: previous.as_ref(),
                 changelog: changelog.as_deref(),
                 history_dists: &history_dists,

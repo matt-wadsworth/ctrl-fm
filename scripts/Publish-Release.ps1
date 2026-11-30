@@ -35,6 +35,13 @@ param(
     [ValidatePattern('\A[0-9]{4}-[0-9]{2}-[0-9]{2}\z')]
     [string]$Date,
 
+    # Platforms to publish. A platform left out is not in the manifest, so the
+    # app tells its users the release does not support them yet. Its staged
+    # bundles need no baseline. Publish the same version again without this
+    # to add the platform later.
+    [ValidateSet('Win', 'Mac')]
+    [string[]]$Platform = @('Win', 'Mac'),
+
     # Older staged releases to list in the manifest history, so the app
     # recognises files they left behind. Only needed for releases that were
     # never published through this script.
@@ -128,6 +135,9 @@ $arguments = @(
 )
 foreach ($build in $GameBuild) {
     $arguments += @('--game-build', $build)
+}
+foreach ($name in $Platform) {
+    $arguments += @('--platform', $name.ToLowerInvariant())
 }
 if (Test-Path -LiteralPath $live -PathType Leaf) {
     $arguments += @('--previous', $live)

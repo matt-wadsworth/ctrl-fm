@@ -112,6 +112,9 @@ pub struct BuildInput<'a> {
     pub baselines: &'a Path,
     /// Game builds this release supports. Their baselines must exist.
     pub game_builds: &'a [String],
+    /// Platforms to publish. A platform left out is absent from the manifest,
+    /// so the app tells its users this release does not support them yet.
+    pub platforms: &'a [Platform],
     pub previous: Option<&'a Manifest>,
     pub changelog: Option<&'a Path>,
     /// Older staged releases to seed `history` from, as (version, dist folder).
@@ -173,6 +176,9 @@ pub fn build_manifest(input: &BuildInput<'_>) -> Result<BuildOutput> {
     let mut platforms: BTreeMap<String, PlatformRelease> = BTreeMap::new();
 
     for platform in [Platform::Win, Platform::Mac] {
+        if !input.platforms.contains(&platform) {
+            continue;
+        }
         let staged = staged_bundles(input.dist, platform)?;
         if staged.is_empty() {
             continue;
