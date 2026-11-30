@@ -51,7 +51,8 @@ if (-not $Platform) {
     $Platform = if ($IsMacOS) { 'Mac' } else { 'Win' }
 }
 $key = $Platform.ToLowerInvariant()
-$cli = Get-CtrlCli
+# Rebuild so the tool always matches the source. An unchanged build is quick.
+$cli = Get-CtrlCli -Rebuild
 
 if (-not $GameDir) {
     # Ask the engine where the game is. This reads nothing but folder names.
