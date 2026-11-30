@@ -29,7 +29,7 @@ param(
     [ValidatePattern('\A[0-9]+\.[0-9]+\.[0-9]+\z')]
     [string]$Version,
 
-    # Game builds this release supports. Each needs a recorded baseline.
+    # The game build this release supports. It needs a recorded baseline.
     [Parameter(Mandatory)]
     [ValidatePattern('\A[0-9]+(\.[0-9]+)*\z')]
     [string]$GameBuild,
