@@ -7,7 +7,7 @@
     "notes": "https://github.com/matt-wadsworth/ctrl-fm/releases/tag/v1.1.0",
     "minApp": "0.1.0",
     "folder": {
-      "url": "https://github.com/matt-wadsworth/ctrl-fm/releases/download/v1.1.0/ctrl-27-skin-1.1.0.zip",
+      "url": "https://github.com/matt-wadsworth/ctrl-fm/releases/download/files-1.1.0/ctrl-27-skin-1.1.0.zip",
       "sha256": "335272af15425f1d63b19e0fc328430a628d435d2b8f46d42adc7cbd46545ea3",
       "size": 1144466
     }
@@ -25,7 +25,7 @@
           ],
           "patched": "a5c7009c9571a720c0956a6687a6218ff6d3fb797108a39009c5bd2160bd774b",
           "size": 174221839,
-          "url": "https://github.com/matt-wadsworth/ctrl-fm/releases/download/v1.1.0/win-ui-backgrounds_assets_.bundle"
+          "url": "https://github.com/matt-wadsworth/ctrl-fm/releases/download/files-1.1.0/win-ui-backgrounds_assets_.bundle"
         },
         {
           "name": "ui-backgrounds_assets_common.bundle",
@@ -34,7 +34,7 @@
           ],
           "patched": "5407f61db81cfb67729a6838ece0145c4d6391efd62c9a6102e319f5ebe161bd",
           "size": 122170735,
-          "url": "https://github.com/matt-wadsworth/ctrl-fm/releases/download/v1.1.0/win-ui-backgrounds_assets_common.bundle"
+          "url": "https://github.com/matt-wadsworth/ctrl-fm/releases/download/files-1.1.0/win-ui-backgrounds_assets_common.bundle"
         },
         {
           "name": "ui-icons_assets_common.bundle",
@@ -43,7 +43,7 @@
           ],
           "patched": "7516878023663733843ff6cb749b658bba6941865793de45eba435c7ee608d32",
           "size": 1255847,
-          "url": "https://github.com/matt-wadsworth/ctrl-fm/releases/download/v1.1.0/win-ui-icons_assets_common.bundle"
+          "url": "https://github.com/matt-wadsworth/ctrl-fm/releases/download/files-1.1.0/win-ui-icons_assets_common.bundle"
         },
         {
           "name": "ui-iconspriteatlases_assets_1x.bundle",
@@ -52,7 +52,7 @@
           ],
           "patched": "f9e471a01f6fccf6b6466d48a2c3ad0a1520ad4d8acd0a849046873cf2b34801",
           "size": 4704748,
-          "url": "https://github.com/matt-wadsworth/ctrl-fm/releases/download/v1.1.0/win-ui-iconspriteatlases_assets_1x.bundle"
+          "url": "https://github.com/matt-wadsworth/ctrl-fm/releases/download/files-1.1.0/win-ui-iconspriteatlases_assets_1x.bundle"
         },
         {
           "name": "ui-iconspriteatlases_assets_2x.bundle",
@@ -61,7 +61,7 @@
           ],
           "patched": "218c5ea515fde4c323ee9d108729d2038318229c621878aa50e5ccd9f66e3a23",
           "size": 10701609,
-          "url": "https://github.com/matt-wadsworth/ctrl-fm/releases/download/v1.1.0/win-ui-iconspriteatlases_assets_2x.bundle"
+          "url": "https://github.com/matt-wadsworth/ctrl-fm/releases/download/files-1.1.0/win-ui-iconspriteatlases_assets_2x.bundle"
         },
         {
           "name": "ui-iconspriteatlases_assets_3x.bundle",
@@ -70,7 +70,7 @@
           ],
           "patched": "f98c289b9aa4f2fb7b20f626094f8bf89060454b036d8a48abbdd4211c4a5a10",
           "size": 16130681,
-          "url": "https://github.com/matt-wadsworth/ctrl-fm/releases/download/v1.1.0/win-ui-iconspriteatlases_assets_3x.bundle"
+          "url": "https://github.com/matt-wadsworth/ctrl-fm/releases/download/files-1.1.0/win-ui-iconspriteatlases_assets_3x.bundle"
         },
         {
           "name": "ui-iconspriteatlases_assets_4x.bundle",
@@ -79,7 +79,7 @@
           ],
           "patched": "465320d6f8fed1ee3d132eb6c33432fffb4d8b07334d7a8a616a1451c17aacfb",
           "size": 21518990,
-          "url": "https://github.com/matt-wadsworth/ctrl-fm/releases/download/v1.1.0/win-ui-iconspriteatlases_assets_4x.bundle"
+          "url": "https://github.com/matt-wadsworth/ctrl-fm/releases/download/files-1.1.0/win-ui-iconspriteatlases_assets_4x.bundle"
         },
         {
           "name": "ui-mainmenu-assets_assets_all.bundle",
@@ -88,7 +88,7 @@
           ],
           "patched": "fa56fdf8d55bab82d7a65cb80288a0448749330019eecd2e08f923a1e825109a",
           "size": 4193142,
-          "url": "https://github.com/matt-wadsworth/ctrl-fm/releases/download/v1.1.0/win-ui-mainmenu-assets_assets_all.bundle"
+          "url": "https://github.com/matt-wadsworth/ctrl-fm/releases/download/files-1.1.0/win-ui-mainmenu-assets_assets_all.bundle"
         },
         {
           "name": "ui-tablefactories_assets_all.bundle",
@@ -97,7 +97,7 @@
           ],
           "patched": "61e02fb41bc0f71156bafbf05b28ce959942c78fce1e78734ce5e0f6c55696d3",
           "size": 189557,
-          "url": "https://github.com/matt-wadsworth/ctrl-fm/releases/download/v1.1.0/win-ui-tablefactories_assets_all.bundle"
+          "url": "https://github.com/matt-wadsworth/ctrl-fm/releases/download/files-1.1.0/win-ui-tablefactories_assets_all.bundle"
         },
         {
           "name": "ui-tableviews_assets_all.bundle",
@@ -106,7 +106,7 @@
           ],
           "patched": "da05c44c833b58bf7cbd487c8dd85576943621a688ee7fb47b00398ae488f2d6",
           "size": 365763,
-          "url": "https://github.com/matt-wadsworth/ctrl-fm/releases/download/v1.1.0/win-ui-tableviews_assets_all.bundle"
+          "url": "https://github.com/matt-wadsworth/ctrl-fm/releases/download/files-1.1.0/win-ui-tableviews_assets_all.bundle"
         },
         {
           "name": "ui-textures_assets_all.bundle",
@@ -115,7 +115,7 @@
           ],
           "patched": "bf9806d92e52f93bf4bacb01c4537a3769fb7da49fd83ee3357cfe169519116d",
           "size": 12788798,
-          "url": "https://github.com/matt-wadsworth/ctrl-fm/releases/download/v1.1.0/win-ui-textures_assets_all.bundle"
+          "url": "https://github.com/matt-wadsworth/ctrl-fm/releases/download/files-1.1.0/win-ui-textures_assets_all.bundle"
         },
         {
           "name": "ui-tileslayouts_assets_all.bundle",
@@ -124,7 +124,7 @@
           ],
           "patched": "4004afb36b78d87d148013ba39416d98147ba64ecbcdbaac9eed7103d23e6ef0",
           "size": 949362,
-          "url": "https://github.com/matt-wadsworth/ctrl-fm/releases/download/v1.1.0/win-ui-tileslayouts_assets_all.bundle"
+          "url": "https://github.com/matt-wadsworth/ctrl-fm/releases/download/files-1.1.0/win-ui-tileslayouts_assets_all.bundle"
         },
         {
           "name": "ui-visualfunctions_assets_all.bundle",
@@ -133,7 +133,7 @@
           ],
           "patched": "ed68983e561f1c2e773c622c648cbfec71eeca0f6cef88f48cd0be8350395e5c",
           "size": 699497,
-          "url": "https://github.com/matt-wadsworth/ctrl-fm/releases/download/v1.1.0/win-ui-visualfunctions_assets_all.bundle"
+          "url": "https://github.com/matt-wadsworth/ctrl-fm/releases/download/files-1.1.0/win-ui-visualfunctions_assets_all.bundle"
         },
         {
           "name": "ui-visualtreeassets_assets_gameworldvisualtreeassetpreload.bundle",
@@ -142,7 +142,7 @@
           ],
           "patched": "4ca81e63cd5095bc0090e6902a87271ca61aeb64eb72dc6f83edf9e6c76e16b4",
           "size": 9681563,
-          "url": "https://github.com/matt-wadsworth/ctrl-fm/releases/download/v1.1.0/win-ui-visualtreeassets_assets_gameworldvisualtreeassetpreload.bundle"
+          "url": "https://github.com/matt-wadsworth/ctrl-fm/releases/download/files-1.1.0/win-ui-visualtreeassets_assets_gameworldvisualtreeassetpreload.bundle"
         },
         {
           "name": "ui-visualtreeassets_assets_globalvisualtreeassetpreload.bundle",
@@ -151,7 +151,7 @@
           ],
           "patched": "75ff85fc409f12b6ce9c3731b12dca33db008c2225af308694495f125a9e964b",
           "size": 3848658,
-          "url": "https://github.com/matt-wadsworth/ctrl-fm/releases/download/v1.1.0/win-ui-visualtreeassets_assets_globalvisualtreeassetpreload.bundle"
+          "url": "https://github.com/matt-wadsworth/ctrl-fm/releases/download/files-1.1.0/win-ui-visualtreeassets_assets_globalvisualtreeassetpreload.bundle"
         },
         {
           "name": "ui-visualtreeassets_assets_matchvisualtreeassetpreload.bundle",
@@ -160,7 +160,7 @@
           ],
           "patched": "7a7d518998b3c7cc342a552ff65792fd737bdefc8bee33ead821195d4d07760f",
           "size": 552113,
-          "url": "https://github.com/matt-wadsworth/ctrl-fm/releases/download/v1.1.0/win-ui-visualtreeassets_assets_matchvisualtreeassetpreload.bundle"
+          "url": "https://github.com/matt-wadsworth/ctrl-fm/releases/download/files-1.1.0/win-ui-visualtreeassets_assets_matchvisualtreeassetpreload.bundle"
         }
       ]
     }
