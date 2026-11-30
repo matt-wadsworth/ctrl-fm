@@ -76,7 +76,7 @@ Each version makes two GitHub releases. `v<version>` holds the manual ZIPs and i
 
 Pass `-Platform Win` (or `Mac`) to publish one platform. The other is left out of the manifest, so its staged bundles need no baseline and the app tells those users the release does not support them yet. The manual ZIPs for both platforms are still uploaded. Publish the same version again without `-Platform` to add the other platform later.
 
-Pass `-GameBuild` more than once when a release supports several game builds, for example `-GameBuild 27.1.1, 27.1.2`.
+A release supports one game build. Each patched bundle is built from that build's original, so it is only correct there. After a game update, record the new baseline, rebuild the bundles the update changed, and publish a new release for the new build.
 
 ## Publishing 1.1.0 retrospectively
 

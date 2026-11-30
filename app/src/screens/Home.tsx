@@ -186,7 +186,7 @@ export function Home(props: HomeProps) {
       />
 
       <div className="relative z-10 flex min-h-0 w-full flex-col justify-between px-10 pb-6 pt-8">
-        <div className="scroll-area min-h-0 max-w-[470px] pr-2">
+        <div className="scroll-area my-auto min-h-0 max-w-[400px] pr-2">
           <h1 className="display text-[76px] text-white">
             CTRL <span className="text-primary">27</span>
           </h1>

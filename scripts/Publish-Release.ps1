@@ -31,7 +31,8 @@ param(
 
     # Game builds this release supports. Each needs a recorded baseline.
     [Parameter(Mandatory)]
-    [string[]]$GameBuild,
+    [ValidatePattern('\A[0-9]+(\.[0-9]+)*\z')]
+    [string]$GameBuild,
 
     # Release date as YYYY-MM-DD. Defaults to today.
     [ValidatePattern('\A[0-9]{4}-[0-9]{2}-[0-9]{2}\z')]

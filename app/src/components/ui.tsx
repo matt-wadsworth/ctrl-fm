@@ -34,11 +34,11 @@ export function Card({ children, className = "" }: { children: ReactNode; classN
 
 type Tone = "info" | "warning" | "error" | "success";
 
-const tones: Record<Tone, { bar: string; icon: ReactNode }> = {
-  info: { bar: "bg-text-faint", icon: <InfoIcon /> },
-  warning: { bar: "bg-warning", icon: <WarningIcon /> },
-  error: { bar: "bg-negative", icon: <WarningIcon /> },
-  success: { bar: "bg-positive", icon: <CheckIcon /> },
+const toneIcon: Record<Tone, ReactNode> = {
+  info: <InfoIcon />,
+  warning: <WarningIcon />,
+  error: <WarningIcon />,
+  success: <CheckIcon />,
 };
 
 const toneText: Record<Tone, string> = {
@@ -65,11 +65,10 @@ export function Notice({
   return (
     <div
       role={tone === "error" || tone === "warning" ? "alert" : "status"}
-      className={`relative flex gap-3 overflow-hidden rounded-button bg-surface-raised py-3 pl-4 pr-3 ${className}`}
+      className={`flex gap-3 rounded-button bg-surface-raised p-3 ${className}`}
     >
-      <span className={`absolute inset-y-0 left-0 w-[3px] ${tones[tone].bar}`} aria-hidden />
       <span className={`mt-0.5 shrink-0 ${toneText[tone]}`} aria-hidden>
-        {tones[tone].icon}
+        {toneIcon[tone]}
       </span>
       <div className="min-w-0 flex-1">
         {title && <p className="font-semibold text-text">{title}</p>}
