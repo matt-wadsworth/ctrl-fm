@@ -1,0 +1,276 @@
+{
+  "schema": 1,
+  "gameBuild": "27.1.1",
+  "platform": "win",
+  "recorded": "2026-11-30",
+  "bundles": {
+    "ui-backgrounds_assets_.bundle": {
+      "sha256": "ffe5ebc6d0aaa2331320ab933ee83fe64b668f95f2ea0bd31094b3f3c4ab47bd",
+      "size": 34063148
+    },
+    "ui-backgrounds_assets_1x.bundle": {
+      "sha256": "636ea2ad85fdf49383566a1ffba4a1f40bbf64e9718bb75be466901a66ebb5a0",
+      "size": 315615
+    },
+    "ui-backgrounds_assets_2x.bundle": {
+      "sha256": "ba43c4862d5125d441720370021c81ee0d345f80579e9b64a1c35376faf50ba1",
+      "size": 499870
+    },
+    "ui-backgrounds_assets_3x.bundle": {
+      "sha256": "e374045f928270856258eae81680ea5a5a71aad303d9294aad2b56783ad65d1f",
+      "size": 921959
+    },
+    "ui-backgrounds_assets_4x.bundle": {
+      "sha256": "20c5d91c7b49c2ae8b2deea0fc1b59345e640c51da8c97c72cb9f30bf8906713",
+      "size": 1348264
+    },
+    "ui-backgrounds_assets_common.bundle": {
+      "sha256": "6d116e98c667cc9f992c69a06ac8a0531eddef566628e92710542929b08df28d",
+      "size": 64725925
+    },
+    "ui-bounds_assets_all.bundle": {
+      "sha256": "dc4625dc8edb1bffa562ae8bc1f4e1104f1cbd351254dcdf3de376fdb45dd612",
+      "size": 1469
+    },
+    "ui-calendar_assets_all.bundle": {
+      "sha256": "566424ec94cc1d88c05840ab8c79dbcfcac6b623aff43df1df689b5a7607caae",
+      "size": 13854
+    },
+    "ui-credits_assets_all.bundle": {
+      "sha256": "6123a7cdf32baf40cc50c89db53478aaf1518a311dde0b81a857f50396bcd5dc",
+      "size": 129739
+    },
+    "ui-datacollections_assets_all.bundle": {
+      "sha256": "8aa059224502d02f729dda92e8afebdc53ae78613577898a89d16cd0f6dd91cf",
+      "size": 145994
+    },
+    "ui-dynamiccardcollections_assets_all.bundle": {
+      "sha256": "4d41e7cb2528b58d0fd431280de837e43f44108a55017e3605cc9e41a229221f",
+      "size": 67637
+    },
+    "ui-factoryxml_assets_all.bundle": {
+      "sha256": "9ebbc43aef42159b107f5501bd42d283d40c65f9697182247fa89410c18b93fa",
+      "size": 2476
+    },
+    "ui-fonts_assets_assets_uiassets_fonts_licenced_fifa_worldcup.bundle": {
+      "sha256": "197f605bfcf068f1e3cdba2e4b32ed4a38efb4d762ac1804f2d494827ddd77fd",
+      "size": 5760019
+    },
+    "ui-fonts_assets_bundesliga.bundle": {
+      "sha256": "0596a00e01c1298093987e6a1f605aab8e7ddb50220237dd57b1e6836e66c816",
+      "size": 135112
+    },
+    "ui-fonts_assets_efl.bundle": {
+      "sha256": "dbd2cc136cc7fdeb78789e141765f4074ba06d972bb15aacd03fe39c66ad0acf",
+      "size": 729644
+    },
+    "ui-fonts_assets_fmuniverse.bundle": {
+      "sha256": "dfb129056c40446bdefc78dce474c81571eab5027602cfc6b497573db05fe6b9",
+      "size": 301413
+    },
+    "ui-fonts_assets_premierleague.bundle": {
+      "sha256": "8d41161094dcf4aea2af5d4c2590be7f4ed0df8d8d2f32543337173b9f809a3b",
+      "size": 419317
+    },
+    "ui-fonts_assets_production.bundle": {
+      "sha256": "d79466d88b4b11fe6f012aaf1a97e5f5677c9e95aa96f46ef0937c810f2aacef",
+      "size": 17533003
+    },
+    "ui-fonts_assets_uefa_championsleague.bundle": {
+      "sha256": "ce85ac120a10a9305b87e6cf00f377b1b95d76034e48718412653c9d32a4b5bd",
+      "size": 214717
+    },
+    "ui-fonts_assets_uefa_europa.bundle": {
+      "sha256": "bf564f3778344c018a7cc880a38eba7d6f42535d0368e5aaa62cc4d407fb8b34",
+      "size": 201957
+    },
+    "ui-fonts_assets_uefa_supercup.bundle": {
+      "sha256": "2fb51926c5b667d14674b6052fbe30ce89ad9ecb24c27b18ce382d920d52b4de",
+      "size": 102003
+    },
+    "ui-fonts_assets_uefa_uwcl.bundle": {
+      "sha256": "83a03afe9c07d52f64a758e9afdf77b5310268e0f67c345114457c6fd2e31b17",
+      "size": 134349
+    },
+    "ui-globalnavigation_assets_all.bundle": {
+      "sha256": "46a02128b767ddf7b02ab824ca56eba1b4380f129fab9827f25f2128a3ed629f",
+      "size": 23421
+    },
+    "ui-icons_assets_.bundle": {
+      "sha256": "b2bba9907ab77cc2512bbda405c6fa5b41e33729708fdab46d01b8bde6e6858e",
+      "size": 12799
+    },
+    "ui-icons_assets_1x.bundle": {
+      "sha256": "ea9cd04739c620f7f6320d70e0c5b3184ebc0c1dc1e0f7ee428f215f3cddad91",
+      "size": 344327
+    },
+    "ui-icons_assets_2x.bundle": {
+      "sha256": "a8ecfaba4ab900c6626cffc8621d847a9b2eec4c1b50a1a63ebbcefdcc851b6c",
+      "size": 621807
+    },
+    "ui-icons_assets_3x.bundle": {
+      "sha256": "844d0d20da7d1dd6674ae70f31f051f69a5a559800fc22a5871a1c84000fbed8",
+      "size": 753114
+    },
+    "ui-icons_assets_4x.bundle": {
+      "sha256": "372ad76a2fdee6809a5715399199733db4e153240bcce7de82294a4350444bd7",
+      "size": 934450
+    },
+    "ui-icons_assets_common.bundle": {
+      "sha256": "7e85fd786afdafe04145356f599f929cbcfb3876a643ccdf796973173ceabe14",
+      "size": 1234116
+    },
+    "ui-iconspriteatlases_assets_1x.bundle": {
+      "sha256": "5423b87c51c175838404e0e19f9cb3d152bf008eaf2c2e7c2f6e1c305566a8a9",
+      "size": 2131478
+    },
+    "ui-iconspriteatlases_assets_2x.bundle": {
+      "sha256": "7f62813c3f09d7f6a2eb555451e008ab9e068f33b536eaffa0977241fedc0e5e",
+      "size": 4742537
+    },
+    "ui-iconspriteatlases_assets_3x.bundle": {
+      "sha256": "c0535401134b0fc2c7219283deb3c28b3f8eb5d96eb855ef827cd1eb051115d7",
+      "size": 6855782
+    },
+    "ui-iconspriteatlases_assets_4x.bundle": {
+      "sha256": "4495a63c7123e0691e02c7e30819f5c7305f3400eaf302aaddbb067562a16cfd",
+      "size": 8820108
+    },
+    "ui-mainmenu-assets_assets_all.bundle": {
+      "sha256": "765628455b416d3af3b7572011381aa1d2bfefbc73cfae458138ac98b06adf86",
+      "size": 3985998
+    },
+    "ui-managercreation_assets_all.bundle": {
+      "sha256": "cbdf593416b1fc2647152f3573e71e65eb845731134229369db745d34a308b7c",
+      "size": 150733
+    },
+    "ui-managercreationimages_assets_all.bundle": {
+      "sha256": "be19e3f09e32907f2f56bbc53f040f76c0fc3c6a2605f7e188e43ed9494dae17",
+      "size": 15143480
+    },
+    "ui-match_assets_all.bundle": {
+      "sha256": "25cf70c557d2caf8257563420b6a8e45d0e033890fc9d479f7841cff2f6cdcab",
+      "size": 10763
+    },
+    "ui-panelids_assets_all.bundle": {
+      "sha256": "c1ff659fa38327b8a5f96316abb68783eab785587ca8afb01e323439ccc9411c",
+      "size": 86637
+    },
+    "ui-prematch-backgrounds_assets_1x.bundle": {
+      "sha256": "6712a06cc7a57969a52348b396cfbc2f7422c8c850efecd3746f847279f39e93",
+      "size": 3483
+    },
+    "ui-prematch-backgrounds_assets_2x.bundle": {
+      "sha256": "05ebc6a05d0dcb15865479ca861212d5094b35fa86b763cef71475f7e5c9a315",
+      "size": 4042
+    },
+    "ui-prematch-backgrounds_assets_3x.bundle": {
+      "sha256": "abc0bd9cecadb73f30799f09c8be5ee52d05b6259d6e5e99806df76ceb820902",
+      "size": 4367
+    },
+    "ui-prematch-backgrounds_assets_4x.bundle": {
+      "sha256": "8588d3c519f54cadd8e477523e143701edccd15d79f3aa98b00164b1ed342010",
+      "size": 5174
+    },
+    "ui-prematch-backgrounds_assets_common.bundle": {
+      "sha256": "9b4586d5e15309121257d10fc133cc12b4cfcdea395b27aa425c77938d7cbe2e",
+      "size": 734436
+    },
+    "ui-settings_assets_all.bundle": {
+      "sha256": "4c7fac45f140700bb2a268b9f75117f2659019aba44c579dbbe2f0883448cb3f",
+      "size": 10833
+    },
+    "ui-staticdataentries_assets_all.bundle": {
+      "sha256": "d36a897e5db683383ffde3f7f6faae3f90f393ad78e4f30e34a57a79d1b3b4c8",
+      "size": 38772
+    },
+    "ui-styles_assets_.bundle": {
+      "sha256": "1ca70c0d77d357b9b0f079f1ecf7ecc885123387517569df33b5146d22eea987",
+      "size": 1908
+    },
+    "ui-styles_assets_1x.bundle": {
+      "sha256": "bc7f093ea2e49e43b9c3ee8c0ae669062e11a336dc2a311adc4f843014a38c4f",
+      "size": 141859
+    },
+    "ui-styles_assets_2x.bundle": {
+      "sha256": "acfd796d88a0132d74611b85bc498c704dbe9ceaa386e168a14f11f369f8ccf5",
+      "size": 179334
+    },
+    "ui-styles_assets_3x.bundle": {
+      "sha256": "728b158fb5242d62a8d6830ed300326b258f84eb07309f5437f0c9f3f4fbdd05",
+      "size": 297448
+    },
+    "ui-styles_assets_4x.bundle": {
+      "sha256": "2fa3bc97b6fd4368af982d6a87e105cad3f244fb181c0b5a07c827b584eed6e6",
+      "size": 446843
+    },
+    "ui-styles_assets_common.bundle": {
+      "sha256": "8a95687e800f996b0234d7c5a039da17e578f14834eeb97054aeaf138870baea",
+      "size": 336995
+    },
+    "ui-styles_assets_default.bundle": {
+      "sha256": "44f92ef5b5bc0537e3821cbf963aab2fa25563e1b9695895337d26cc0fc914a7",
+      "size": 1142125
+    },
+    "ui-styles_assets_match.bundle": {
+      "sha256": "309a1834c44b3a5658f9488758f6b4e071bde8b9ebb02dabdd2a01880b834108",
+      "size": 14023
+    },
+    "ui-tablefactories_assets_all.bundle": {
+      "sha256": "0b4a3e6832df2a78d16ae0773e72038ff59b15590f967e2a2f4480d0b520fa73",
+      "size": 186035
+    },
+    "ui-tableviews_assets_all.bundle": {
+      "sha256": "398948cb49cf887623eed03db760fc35cd3ef44185cee4258498c6167df88aff",
+      "size": 359788
+    },
+    "ui-tacticalanimations_assets_all.bundle": {
+      "sha256": "b53396d2b1b374c7ea7aa6d54f3b2bc2dbd80d055a8562bfa015ae18ac0524fe",
+      "size": 477467
+    },
+    "ui-tactics_assets_all.bundle": {
+      "sha256": "9ed9b111b1287f4ce05b3c22ebfc4bccd3df09f14893562c2ebb668edb3594f3",
+      "size": 41603
+    },
+    "ui-textures_assets_all.bundle": {
+      "sha256": "fc81e51a5a03ab3f6e736e1f71b3c03ebccc94afe5b54615a9048318def27c6e",
+      "size": 10844551
+    },
+    "ui-tifo-icons-controller-keyboard_assets_all.bundle": {
+      "sha256": "d07dd835d41d32e40204301af2895c8868077af5a6954170a4d7eba413a90a4b",
+      "size": 2146
+    },
+    "ui-tileslayouts_assets_all.bundle": {
+      "sha256": "569666607b04449dd48c00390615b196c0218889c406a6cb0d46d5754d0792e6",
+      "size": 933527
+    },
+    "ui-visualfunctions_assets_all.bundle": {
+      "sha256": "46e77b597b901cb099fcb231d0d21f24b9c563d31982514a99d858326830d2d6",
+      "size": 688876
+    },
+    "ui-visualtreeassets_assets_fantasydraftvisualtreeassetpreload.bundle": {
+      "sha256": "10d30e6c23a856daa109d4ca29091e0594a9533f8e92e7e63901ae15b8df90e3",
+      "size": 174562
+    },
+    "ui-visualtreeassets_assets_gameworldvisualtreeassetpreload.bundle": {
+      "sha256": "aded80c3beedcd4be426bb673de0ad407aad0568a7ad92d64763b7fe3ee84aef",
+      "size": 9333980
+    },
+    "ui-visualtreeassets_assets_globalvisualtreeassetpreload.bundle": {
+      "sha256": "c176eea98119332512cd3e5ab1ee07a11e0e3c5b2e55cb6caa1f8ef54b69ed20",
+      "size": 3715979
+    },
+    "ui-visualtreeassets_assets_initvisualtreeassetpreload.bundle": {
+      "sha256": "c38a51973f1e01f73c94b44ac3e487f2159fb426bbe48deaa0780420c201feab",
+      "size": 19604
+    },
+    "ui-visualtreeassets_assets_introvisualtreeassetpreload.bundle": {
+      "sha256": "43d2c751c7071565887f6b6d11432c004341e6d0f242168448bd02ed80c4d835",
+      "size": 147264
+    },
+    "ui-visualtreeassets_assets_matchvisualtreeassetpreload.bundle": {
+      "sha256": "25fad901a77a442afb2c04a967cb0338590aa6a8ca37d90d0b3846fbb2a0667e",
+      "size": 539034
+    }
+  }
+}
