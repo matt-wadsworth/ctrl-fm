@@ -72,6 +72,8 @@ What users are told:
 
 Hashes still decide what the app will replace. The version only explains the result.
 
+Each version makes two GitHub releases. `v<version>` holds the manual ZIPs and is the one people browse. `files-<version>` holds the individual bundles and the skin folder ZIP that the app downloads. Pass `-Fresh` to ignore the live manifest and upload every file again, for repairing a release.
+
 Pass `-Platform Win` (or `Mac`) to publish one platform. The other is left out of the manifest, so its staged bundles need no baseline and the app tells those users the release does not support them yet. The manual ZIPs for both platforms are still uploaded. Publish the same version again without `-Platform` to add the other platform later.
 
 Pass `-GameBuild` more than once when a release supports several game builds, for example `-GameBuild 27.1.1, 27.1.2`.

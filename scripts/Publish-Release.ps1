@@ -7,8 +7,10 @@ Run this from the releases repo after Prepare-Release.ps1 and
 Package-Release.ps1 have staged dist/<version> in the skin source repo.
 
 It hashes the staged files, compares them with the manifest that is live now,
-writes and signs the new manifest, creates the v<version> release with gh,
-uploads only the assets that changed, and commits channels/stable.json last.
+writes and signs the new manifest, uploads only the assets that changed, and
+commits channels/stable.json last. The manual ZIPs go on the v<version>
+release. The files the app downloads go on a separate files-<version> release,
+so the release people browse stays short.
 The release goes live for app users only at that final commit.
 
 It refuses to publish when styles/TESTING.uss has active rules, when a bundle
@@ -41,6 +43,10 @@ param(
     # to add the platform later.
     [ValidateSet('Win', 'Mac')]
     [string[]]$Platform = @('Win', 'Mac'),
+
+    # Ignore the manifest that is live now, so every file is uploaded again
+    # and nothing points at an older release. For repairing a release.
+    [switch]$Fresh,
 
     # Older staged releases to list in the manifest history, so the app
     # recognises files they left behind. Only needed for releases that were
@@ -139,7 +145,7 @@ foreach ($build in $GameBuild) {
 foreach ($name in $Platform) {
     $arguments += @('--platform', $name.ToLowerInvariant())
 }
-if (Test-Path -LiteralPath $live -PathType Leaf) {
+if (-not $Fresh -and (Test-Path -LiteralPath $live -PathType Leaf)) {
     $arguments += @('--previous', $live)
 }
 foreach ($old in $HistoryVersion) {
@@ -157,9 +163,11 @@ Invoke-Cli -Cli $cli verify $manifest
 
 $uploads = @(Get-Content -LiteralPath $uploadsFile -Raw | ConvertFrom-Json)
 Write-Host ''
-Write-Host "Assets to upload to v${Version}:"
-foreach ($upload in $uploads) {
-    Write-Host ('  {0,-70} {1,8:N1} MB' -f $upload.name, ($upload.size / 1MB))
+foreach ($group in $uploads | Group-Object tag) {
+    Write-Host "Assets to upload to $($group.Name):"
+    foreach ($upload in $group.Group) {
+        Write-Host ('  {0,-70} {1,8:N1} MB' -f $upload.name, ($upload.size / 1MB))
+    }
 }
 
 if ($DryRun) {
@@ -196,7 +204,10 @@ try {
     # gh names an asset after its file, so give each file its asset name.
     $assetDir = Join-Path $work 'assets'
     New-Item -ItemType Directory -Path $assetDir | Out-Null
-    $files = foreach ($upload in $uploads) {
+    $mainTag = "v$Version"
+    $filesTag = "files-$Version"
+    $byTag = @{ $mainTag = @(); $filesTag = @() }
+    foreach ($upload in $uploads) {
         $link = Join-Path $assetDir $upload.name
         try {
             New-Item -ItemType HardLink -Path $link -Target $upload.path -ErrorAction Stop | Out-Null
@@ -204,22 +215,38 @@ try {
         catch {
             Copy-Item -LiteralPath $upload.path -Destination $link
         }
-        $notes += '{0}  {1}' -f (Get-FileHash -LiteralPath $link -Algorithm SHA256).Hash.ToLowerInvariant(), $upload.name
-        $link
+        # The release people browse lists checksums for the manual ZIPs only.
+        if ($upload.tag -eq $mainTag) {
+            $notes += '{0}  {1}' -f (Get-FileHash -LiteralPath $link -Algorithm SHA256).Hash.ToLowerInvariant(), $upload.name
+        }
+        $byTag[$upload.tag] += $link
     }
     $notes += '```'
     $notesFile = Join-Path $work 'notes.md'
     Set-Content -LiteralPath $notesFile -Value $notes -Encoding utf8
+    $filesNotes = Join-Path $work 'files-notes.md'
+    Set-Content -LiteralPath $filesNotes -Encoding utf8 -Value @(
+        "The files CTRL Companion downloads for CTRL 27 $Version. They are checked against the signed manifest before anything is installed.",
+        '',
+        "To install by hand, use the ZIPs on [$mainTag](https://github.com/$Repo/releases/tag/$mainTag) instead."
+    )
 
-    & gh release view "v$Version" --repo $Repo *> $null
-    if ($LASTEXITCODE -ne 0) {
-        & gh release create "v$Version" --repo $Repo --title "CTRL 27 $Version" --notes-file $notesFile
-        if ($LASTEXITCODE -ne 0) { throw "Could not create release v$Version." }
+    # The app's files first, so the manual release is the newest on the page.
+    function Publish-Assets {
+        param([string]$Tag, [string]$Title, [string]$Notes, [string[]]$Files, [string[]]$Flags = @())
+        & gh release view $Tag --repo $Repo *> $null
+        if ($LASTEXITCODE -ne 0) {
+            if (-not $Files) { return }
+            & gh release create $Tag --repo $Repo --title $Title --notes-file $Notes @Flags
+            if ($LASTEXITCODE -ne 0) { throw "Could not create release $Tag." }
+        }
+        if ($Files) {
+            & gh release upload $Tag @Files --repo $Repo --clobber
+            if ($LASTEXITCODE -ne 0) { throw 'Upload failed. Run the script again: finished uploads are replaced, not duplicated.' }
+        }
     }
-    if ($files) {
-        & gh release upload "v$Version" @files --repo $Repo --clobber
-        if ($LASTEXITCODE -ne 0) { throw 'Upload failed. Run the script again: finished uploads are replaced, not duplicated.' }
-    }
+    Publish-Assets -Tag $filesTag -Title "CTRL 27 $Version app files" -Notes $filesNotes -Files $byTag[$filesTag] -Flags '--latest=false'
+    Publish-Assets -Tag $mainTag -Title "CTRL 27 $Version" -Notes $notesFile -Files $byTag[$mainTag]
 
     # 4. Switch the release on. This commit is what the app sees.
     Copy-Item -LiteralPath $manifest -Destination $live -Force

@@ -158,10 +158,10 @@ impl Fixture {
             if !url.starts_with("https://") {
                 return url.to_string();
             }
-            // .../releases/download/v<version>/<asset>
+            // .../releases/download/files-<version>/<asset>
             let mut parts = url.rsplit('/');
             let asset = parts.next().unwrap();
-            let tag = parts.next().unwrap().trim_start_matches('v');
+            let tag = parts.next().unwrap().trim_start_matches("files-");
             let dist = self.dist(tag);
             match asset.strip_prefix("win-") {
                 Some(name) => dist.join("win").join("bundles").join(name),
@@ -659,7 +659,7 @@ fn publish_refuses_active_testing_rules_and_missing_baselines() {
     let first = build("27.0.0").unwrap();
     let second = build("27.0.0").unwrap();
     assert_eq!(first.skin.folder.sha256, second.skin.folder.sha256, "the skin archive is reproducible");
-    assert!(first.skin.folder.url.ends_with("/releases/download/v1.1.0/ctrl-27-skin-1.1.0.zip"));
+    assert!(first.skin.folder.url.ends_with("/releases/download/files-1.1.0/ctrl-27-skin-1.1.0.zip"));
 }
 
 #[test]

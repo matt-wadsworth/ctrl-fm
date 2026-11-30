@@ -85,7 +85,7 @@ By hand:
 | `app/` | CTRL Companion source. `core/` is the install engine, `cli/` a command line front end, `src-tauri/` the desktop shell, `src/` the window. |
 | `scripts/` | Release scripts. See [docs/RELEASE.md](docs/RELEASE.md). |
 
-Tags: `v1.2.0` is a skin release. `app-v0.1.0` is a CTRL Companion release.
+Tags: `v1.2.0` is a skin release, with the ZIPs for a manual install. `files-1.2.0` holds the files CTRL Companion downloads for that release. `app-v0.1.0` is a CTRL Companion release.
 
 ## Building the app
 

@@ -32,7 +32,7 @@ Signing keys live in `~/.ctrl-fm/keys/` and must never be committed.
 - Use `main` for development and pushes.
 - Commit in small, single-purpose commits.
 - Use `<type>(<optional scope>): <subject>`, with a lowercase imperative subject within 50 characters and no final period. Types: `feat`, `fix`, `docs`, `style`, `refactor`, `test`, `chore`, `build`, `perf`, and `release` for the commits the release scripts make.
-- Tags: `v1.2.0` is a skin release, `app-v0.1.0` is an app release. Tags and GitHub Releases are created by the release scripts and the `App release` workflow, not by hand.
+- Tags: `v1.2.0` is a skin release (manual ZIPs only), `files-1.2.0` holds the files the app downloads for it, `app-v0.1.0` is an app release. Tags and GitHub Releases are created by the release scripts and the `App release` workflow, not by hand.
 
 ## Releasing
 

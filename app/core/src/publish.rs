@@ -124,6 +124,10 @@ pub struct BuildInput<'a> {
 #[derive(Clone, Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Upload {
+    /// Tag of the GitHub release the asset belongs on. The manual ZIPs go on
+    /// `v<version>`. The files the app downloads go on `files-<version>`, so
+    /// the release people browse lists only the ZIPs.
+    pub tag: String,
     /// Asset name on the GitHub release.
     pub name: String,
     pub path: PathBuf,
@@ -168,9 +172,9 @@ pub fn build_manifest(input: &BuildInput<'_>) -> Result<BuildOutput> {
     if semver::Version::parse(input.version).is_err() {
         return Err(Error::other(format!("'{}' is not a version.", input.version)));
     }
-    let release_url = |tag_version: &str, asset: &str| {
-        format!("https://github.com/{}/releases/download/v{tag_version}/{asset}", input.repo)
-    };
+    let main_tag = format!("v{}", input.version);
+    let files_tag = format!("files-{}", input.version);
+    let files_url = |asset: &str| format!("https://github.com/{}/releases/download/{files_tag}/{asset}", input.repo);
     let mut uploads: Vec<Upload> = Vec::new();
     let mut reused: Vec<String> = Vec::new();
     let mut platforms: BTreeMap<String, PlatformRelease> = BTreeMap::new();
@@ -228,11 +232,12 @@ pub fn build_manifest(input: &BuildInput<'_>) -> Result<BuildOutput> {
                 None => {
                     let asset = format!("{}-{name}", platform.key());
                     uploads.push(Upload {
+                        tag: files_tag.clone(),
                         name: asset.clone(),
                         path: path.clone(),
                         size,
                     });
-                    release_url(input.version, &asset)
+                    files_url(&asset)
                 }
             };
             bundles.push(Bundle {
@@ -282,11 +287,12 @@ pub fn build_manifest(input: &BuildInput<'_>) -> Result<BuildOutput> {
         }
         None => {
             uploads.push(Upload {
+                tag: files_tag.clone(),
                 name: skin_asset.clone(),
                 path: skin_zip.clone(),
                 size: skin_size,
             });
-            release_url(input.version, &skin_asset)
+            files_url(&skin_asset)
         }
     };
 
@@ -296,6 +302,7 @@ pub fn build_manifest(input: &BuildInput<'_>) -> Result<BuildOutput> {
         let path = input.dist.join(&name);
         if let Ok(meta) = fs::metadata(&path) {
             uploads.push(Upload {
+                tag: main_tag.clone(),
                 name,
                 path,
                 size: meta.len(),
