@@ -1,0 +1,40 @@
+# Changelog
+
+Notable changes to CTRL 27 are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [Unreleased]
+
+## 1.1.0 - 28 November 2026
+
+### Added
+
+- Competition Overview - Redesigned the league and cup Overview with Current Holders, results and fixtures, Team of the Week and stats cards, plus a Predicted League Table during pre-season.
+- Trophies - Added support for trophy packs, with a replacement `config.xml` included (see `extras/trophies/README.txt`).
+- Individual Training - Added Praise and Criticise buttons to player rows.
+
+### Changed
+
+- Player Profile - Made shirt numbers easier to see.
+- Player Profile - Swapped transfer and loan interest for Playing Time Happiness on your own players' reports, and stacked interest values in compact scout reports.
+- Squad - Matched the Tactics button to the rest of the toolbar.
+- Player Ratings - Made average ratings and form bars easier to read with a consistent colour scale.
+- Press Conferences - Improved colour coding for response groups.
+- Messages - Made the selected row easier to spot.
+
+### Fixed
+
+- Player Profile - Fixed player happiness to show Overall Happiness.
+- Player Profile - Improved the fit of Technical attributes in the compact view.
+- Player Profile - Fixed scrolling for long Pros and Cons lists.
+- Attributes - Restored optional outlines on attribute ratings.
+- Speak To - Fixed clipped speaker headings and Advice badges in the full-page view.
+- Processing - Dimmed the screen behind the Processing panel so it no longer looks interactive.
+
+## 1.0.0 - 24 November 2026
+
+### Added
+
+- CTRL 27 theme with updated typography, colours and controls.
+- Redesigned Club Site and player profiles.
+- Player portraits in formation and match squad views, plus a custom match scoreboard.
+- Updated interface icons and backgrounds for competitions and club facilities.

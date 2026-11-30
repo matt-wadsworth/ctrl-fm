@@ -1,0 +1,119 @@
+name: App release
+
+# Builds CTRL Companion when a tag such as app-v0.1.0 is pushed.
+#
+# Secrets this needs:
+#   TAURI_SIGNING_PRIVATE_KEY           the updater key (contents of updater.key)
+#   TAURI_SIGNING_PRIVATE_KEY_PASSWORD  its password, empty if it has none
+#
+# No paid code signing is used. Windows builds are unsigned and macOS builds
+# are ad-hoc signed ("-"), which Apple silicon needs to run code at all.
+
+on:
+  push:
+    tags: ["app-v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            args: --bundles nsis --config src-tauri/tauri.release.conf.json
+          - os: macos-latest
+            args: --target universal-apple-darwin --bundles app,dmg --config src-tauri/tauri.release.conf.json
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the tag matches the app version
+        shell: bash
+        run: |
+          version=$(node -p "require('./app/src-tauri/tauri.conf.json').version")
+          if [ "app-v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "Tag $GITHUB_REF_NAME does not match app version $version." >&2
+            exit 1
+          fi
+          echo "APP_VERSION=$version" >> "$GITHUB_ENV"
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.os == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: app
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: app/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+        working-directory: app
+
+      - name: Test the engine
+        run: cargo test --package ctrl-core
+        working-directory: app
+
+      - name: Build and upload to a draft release
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        with:
+          projectPath: app
+          tagName: ${{ github.ref_name }}
+          releaseName: CTRL Companion __VERSION__
+          releaseBody: See the README for first-run steps on Windows and macOS.
+          releaseDraft: true
+          prerelease: false
+          includeUpdaterJson: true
+          updaterJsonPreferNsis: true
+          args: ${{ matrix.args }}
+
+      - name: Upload the portable EXE
+        if: matrix.os == 'windows-latest'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          portable="CTRL-Companion-$APP_VERSION-portable.exe"
+          cp app/target/release/ctrl-companion.exe "$portable"
+          gh release upload "$GITHUB_REF_NAME" "$portable" --clobber
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Add checksums and publish the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir assets
+          gh release download "$GITHUB_REF_NAME" --dir assets
+          (cd assets && sha256sum * > ../SHA256SUMS.txt)
+          gh release upload "$GITHUB_REF_NAME" SHA256SUMS.txt --clobber
+          gh release edit "$GITHUB_REF_NAME" --draft=false --latest=false
+
+      # The app reads its update feed from the repo, like the skin manifest,
+      # so the GitHub API and its rate limit are never involved. Committing
+      # this file is what offers the new version to users.
+      - name: Switch the update feed to this version
+        run: |
+          cp assets/latest.json channels/app.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add channels/app.json
+          git commit -m "release: publish ctrl companion ${GITHUB_REF_NAME#app-v}"
+          git push

@@ -1,0 +1,30 @@
+# Build output
+/app/node_modules/
+/app/dist/
+/app/target/
+/app/src-tauri/gen/
+
+# Release working files
+/.publish/
+
+# Source artwork layers stay out of this repo
+/assets/
+
+# Signing keys never belong in a repo
+*.key
+*.key.pub
+!/app/core/keys/manifest.pub
+
+# Local editor state and OS metadata
+.idea/
+.vscode/
+*.swp
+*~
+*.tmp
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Local environment files
+.env
+.env.*

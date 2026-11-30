@@ -1,0 +1,26 @@
+[package]
+name = "ctrl-core"
+description = "Install engine for CTRL 27: discovery, manifests, hashing, backup, staged swap and restore"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+base64 = "0.22"
+dirs = "6"
+ed25519-dalek = { version = "2", features = ["rand_core"] }
+hex = "0.4"
+rand_core = { version = "0.6", features = ["getrandom"] }
+semver = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+sysinfo = { version = "0.33", default-features = false, features = ["system"] }
+thiserror = "2"
+ureq = "2"
+zip = { version = "2", default-features = false, features = ["deflate"] }
+
+[target.'cfg(windows)'.dependencies]
+winreg = "0.55"
+
+[dev-dependencies]
+tempfile = "3"

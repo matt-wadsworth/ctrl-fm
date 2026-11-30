@@ -1,0 +1,69 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "CTRL Companion",
+  "mainBinaryName": "ctrl-companion",
+  "version": "0.1.0",
+  "identifier": "io.github.matt-wadsworth.ctrl-companion",
+  "build": {
+    "beforeDevCommand": "pnpm dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "pnpm build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "CTRL Companion",
+        "width": 960,
+        "height": 640,
+        "minWidth": 760,
+        "minHeight": 520,
+        "center": true,
+        "resizable": true,
+        "decorations": false,
+        "shadow": true,
+        "backgroundColor": "#060d17"
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; connect-src ipc: http://ipc.localhost"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis", "dmg", "app"],
+    "createUpdaterArtifacts": false,
+    "category": "Utility",
+    "shortDescription": "Installs and updates the CTRL 27 skin",
+    "longDescription": "Installs, updates, repairs and removes the CTRL 27 skin for Football Manager 27. Backs up every game file before it is replaced.",
+    "publisher": "Matt Wadsworth",
+    "homepage": "https://github.com/matt-wadsworth/ctrl-fm",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "resources": {
+      "../licenses/": "licenses/"
+    },
+    "windows": {
+      "webviewInstallMode": { "type": "downloadBootstrapper" },
+      "nsis": {
+        "installMode": "currentUser"
+      }
+    },
+    "macOS": {
+      "minimumSystemVersion": "10.15",
+      "signingIdentity": "-"
+    }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDBEMEYyQzM2QzA3Njc1OEYKUldTUGRYYkFOaXdQRFhOQkViTjJSa3MyTEw5ZlgvT1RsRTFUN1BVc1NUbzQwSVpTcGdrOVdDU3UK",
+      "endpoints": ["https://raw.githubusercontent.com/matt-wadsworth/ctrl-fm/main/channels/app.json"]
+    }
+  }
+}

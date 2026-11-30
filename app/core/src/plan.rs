@@ -1,0 +1,193 @@
+//! Deciding what to do with each file by comparing hashes on disk with the
+//! manifest. This one check gives game update detection, repair, and
+//! protection against patching the wrong game build.
+
+use std::fs;
+use std::path::{Path, PathBuf};
+
+use serde::Serialize;
+
+use crate::discover::GameInstall;
+use crate::error::Result;
+use crate::manifest::Manifest;
+use crate::report::{Context, Meter, Step};
+use crate::state::{HashCache, State};
+use crate::{util, Error, SKIN_FOLDER};
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase", tag = "kind")]
+pub enum BundleStatus {
+    /// A clean game file for a supported build. Back up, then replace.
+    Original,
+    /// Already the patched file of the target release. Skip.
+    Installed,
+    /// The patched file of an older CTRL release. Replace.
+    OlderCtrl { version: String },
+    /// Anything else: the game updated, or another mod changed it.
+    Unknown,
+    /// The game folder does not have this file at all.
+    Missing,
+}
+
+#[derive(Clone, Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct BundlePlan {
+    pub name: String,
+    pub status: BundleStatus,
+    pub size: u64,
+    /// SHA-256 of the file on disk, when it exists.
+    pub on_disk: Option<String>,
+}
+
+impl BundlePlan {
+    pub fn needs_replacing(&self) -> bool {
+        !matches!(self.status, BundleStatus::Installed | BundleStatus::Missing)
+    }
+
+    pub fn is_blocked(&self) -> bool {
+        matches!(self.status, BundleStatus::Unknown)
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub enum SkinStatus {
+    NotInstalled,
+    /// Matches the target release, file for file.
+    Current,
+    /// From another release, or a manual copy the app cannot vouch for.
+    Outdated,
+    /// Installed by the app, then changed or partly removed.
+    Modified,
+    /// A git working copy of the skin source. The app never touches it.
+    DevCopy,
+}
+
+impl SkinStatus {
+    pub fn needs_replacing(self) -> bool {
+        matches!(self, SkinStatus::NotInstalled | SkinStatus::Outdated | SkinStatus::Modified)
+    }
+}
+
+#[derive(Clone, Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Plan {
+    pub version: String,
+    pub bundles: Vec<BundlePlan>,
+    pub skin: SkinStatus,
+    /// Bytes to download for everything that needs replacing.
+    pub download_bytes: u64,
+}
+
+impl Plan {
+    pub fn blocked(&self) -> Vec<String> {
+        self.names(|b| b.is_blocked())
+    }
+
+    pub fn missing(&self) -> Vec<String> {
+        self.names(|b| b.status == BundleStatus::Missing)
+    }
+
+    pub fn nothing_to_do(&self) -> bool {
+        !self.skin.needs_replacing() && self.bundles.iter().all(|b| b.status == BundleStatus::Installed)
+    }
+
+    fn names(&self, filter: impl Fn(&BundlePlan) -> bool) -> Vec<String> {
+        self.bundles.iter().filter(|b| filter(b)).map(|b| b.name.clone()).collect()
+    }
+}
+
+pub fn skin_dir(user_dir: &Path) -> PathBuf {
+    user_dir.join("skins").join(SKIN_FOLDER)
+}
+
+/// Hashes the files on disk and works out what an install would do.
+pub fn build(
+    ctx: &Context<'_>,
+    manifest: &Manifest,
+    game: &GameInstall,
+    user_dir: &Path,
+    state: &State,
+    cache: &mut HashCache,
+) -> Result<Plan> {
+    let release = manifest
+        .platform(ctx.platform)
+        .ok_or_else(|| Error::PlatformNotReleased(ctx.platform.label().to_string()))?;
+
+    let total: u64 = release
+        .bundles
+        .iter()
+        .filter_map(|b| fs::metadata(game.bundle_dir.join(&b.name)).ok())
+        .map(|meta| meta.len())
+        .sum();
+    let mut meter = Meter::new(ctx, Step::Checking, 0.0, 100.0, total, true);
+
+    let mut bundles = Vec::with_capacity(release.bundles.len());
+    for bundle in &release.bundles {
+        if ctx.cancelled() {
+            return Err(Error::Cancelled);
+        }
+        let path = game.bundle_dir.join(&bundle.name);
+        let on_disk = cache.sha256(&path, |bytes| meter.add(bytes, &bundle.name))?;
+        let status = match on_disk.as_deref() {
+            None => BundleStatus::Missing,
+            Some(hash) if hash == bundle.patched => BundleStatus::Installed,
+            Some(hash) if bundle.original.iter().any(|original| original == hash) => BundleStatus::Original,
+            Some(hash) => match manifest.history_version(ctx.platform, &bundle.name, hash) {
+                Some(version) => BundleStatus::OlderCtrl {
+                    version: version.to_string(),
+                },
+                None => BundleStatus::Unknown,
+            },
+        };
+        bundles.push(BundlePlan {
+            name: bundle.name.clone(),
+            status,
+            size: bundle.size,
+            on_disk,
+        });
+    }
+    cache.save(&ctx.dirs);
+
+    let skin = skin_status(manifest, user_dir, state)?;
+    let mut download_bytes: u64 = bundles.iter().filter(|b| b.needs_replacing()).map(|b| b.size).sum();
+    if skin.needs_replacing() {
+        download_bytes += manifest.skin.folder.size;
+    }
+
+    Ok(Plan {
+        version: manifest.skin.version.clone(),
+        bundles,
+        skin,
+        download_bytes,
+    })
+}
+
+/// True when the folder is a git working copy, which is how the skin's own
+/// source is checked out. Replacing it would destroy work in progress.
+pub fn is_dev_copy(skin_dir: &Path) -> bool {
+    skin_dir.join(".git").exists()
+}
+
+pub fn skin_status(manifest: &Manifest, user_dir: &Path, state: &State) -> Result<SkinStatus> {
+    let dir = skin_dir(user_dir);
+    if !dir.exists() {
+        return Ok(SkinStatus::NotInstalled);
+    }
+    if is_dev_copy(&dir) {
+        return Ok(SkinStatus::DevCopy);
+    }
+    let Some(placed) = state.installed.as_ref().and_then(|i| i.skin.as_ref()) else {
+        return Ok(SkinStatus::Outdated);
+    };
+    if placed.sha256 != manifest.skin.folder.sha256 {
+        return Ok(SkinStatus::Outdated);
+    }
+    for file in &placed.files {
+        let path = dir.join(file.path.replace('/', std::path::MAIN_SEPARATOR_STR));
+        if !path.is_file() || util::sha256_file(&path, |_| {})? != file.sha256 {
+            return Ok(SkinStatus::Modified);
+        }
+    }
+    Ok(SkinStatus::Current)
+}

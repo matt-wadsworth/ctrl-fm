@@ -1,0 +1,147 @@
+@import "tailwindcss";
+@import "@fontsource-variable/big-shoulders/wght.css";
+@import "@fontsource-variable/inter/wght.css";
+@import "./tokens.css";
+
+/* The skin's tokens (tokens.css, generated from theme.uss) mapped to roles. */
+@theme inline {
+  --color-bg: var(--ctrl-background);
+  --color-bg-dark: var(--ctrl-background-dark);
+  --color-surface: var(--ctrl-surface);
+  --color-surface-raised: var(--ctrl-surface-raised);
+  --color-surface-light: var(--ctrl-surface-light);
+  --color-surface-hover: var(--ctrl-surface-hover);
+  --color-primary: var(--ctrl-primary);
+  --color-positive: var(--ctrl-positive-foreground);
+  --color-negative: var(--ctrl-negative-foreground);
+  --color-warning: var(--ctrl-holder-streak);
+
+  --color-text: var(--colours-alpha-light-90);
+  --color-text-soft: var(--colours-alpha-light-75);
+  --color-text-faint: var(--colours-alpha-light-65);
+  --color-line: var(--colours-alpha-light-16);
+  --color-line-strong: var(--colours-alpha-light-35);
+  --color-fill: var(--colours-alpha-light-14);
+  --color-fill-hover: var(--colours-alpha-light-20);
+
+  /* Text on the yellow primary button: 12.6 to 1 against #fbc500. */
+  --color-on-primary: var(--ctrl-background);
+
+  --font-display: "Big Shoulders Variable", "Arial Narrow", "Segoe UI", sans-serif;
+  --font-sans: "Inter Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", "SF Mono", Consolas, monospace;
+
+  --radius-card: 14px;
+  --radius-button: 10px;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    margin: 0;
+    overflow: hidden;
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    /* This is an app, not a page: text is not selectable by default. */
+    user-select: none;
+    cursor: default;
+  }
+
+  ::selection {
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: default;
+  }
+}
+
+@layer components {
+  /* The skin's title face, Big Shoulders in uppercase. Used once, for the
+     CTRL 27 wordmark on Home. Everything else is Inter. */
+  .display {
+    font-family: var(--font-display);
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.01em;
+    line-height: 0.9;
+  }
+
+  /* Page titles. */
+  .title {
+    font-size: 24px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+    color: var(--color-text);
+  }
+
+  /* Small headings above a group of rows or a value. */
+  .label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--color-text-faint);
+  }
+
+  .selectable {
+    user-select: text;
+    cursor: text;
+  }
+
+  .scroll-area {
+    overflow-x: hidden;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-line-strong) transparent;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes sweep {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(350%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

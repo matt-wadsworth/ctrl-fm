@@ -1,0 +1,23 @@
+name: Guard
+
+# This repo is public and the skin source is not. Fail if skin source or a
+# signing key is ever committed here.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  no-skin-source:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check for files that belong in the private repos
+        run: |
+          found=$(git ls-files | grep -Ei '(\.uss$|\.psd$|\.bundle$|\.key$|^patches/|^_EXPORTS/|(^|/)skin\.json$)' || true)
+          if [ -n "$found" ]; then
+            echo "These files must not be in the public repo:" >&2
+            echo "$found" >&2
+            exit 1
+          fi
