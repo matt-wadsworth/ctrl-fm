@@ -1,6 +1,6 @@
 @import "tailwindcss";
 @import "@fontsource-variable/big-shoulders/wght.css";
-@import "@fontsource-variable/inter/wght.css";
+@import "@fontsource-variable/geist/wght.css";
 @import "./tokens.css";
 
 /* The skin's tokens (tokens.css, generated from theme.uss) mapped to roles. */
@@ -19,7 +19,7 @@
   --color-text: var(--colours-alpha-light-90);
   --color-text-soft: var(--colours-alpha-light-75);
   --color-text-faint: var(--colours-alpha-light-65);
-  --color-line: var(--colours-alpha-light-16);
+  --color-line: var(--colours-alpha-light-8);
   --color-line-strong: var(--colours-alpha-light-35);
   --color-fill: var(--colours-alpha-light-14);
   --color-fill-hover: var(--colours-alpha-light-20);
@@ -28,7 +28,7 @@
   --color-on-primary: var(--ctrl-background);
 
   --font-display: "Big Shoulders Variable", "Arial Narrow", "Segoe UI", sans-serif;
-  --font-sans: "Inter Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-sans: "Geist Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
   --font-mono: ui-monospace, "Cascadia Mono", "SF Mono", Consolas, monospace;
 
   --radius-card: 14px;
@@ -76,8 +76,8 @@
 }
 
 @layer components {
-  /* The skin's title face, Big Shoulders in uppercase. Used once, for the
-     CTRL 27 wordmark on Home. Everything else is Inter. */
+  /* The skin's title face, Big Shoulders in uppercase. Used for the CTRL 27
+     wordmark on Home, page titles and card titles. Everything else is Geist. */
   .display {
     font-family: var(--font-display);
     font-weight: 800;
@@ -88,11 +88,24 @@
 
   /* Page titles. */
   .title {
+    font-family: var(--font-display);
     font-size: 24px;
     font-weight: 600;
+    text-transform: uppercase;
     letter-spacing: -0.01em;
     line-height: 1.2;
     color: var(--color-text);
+  }
+
+  /* The heading of a card. */
+  .card-title {
+    font-family: var(--font-display);
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    line-height: 1.2;
+    color: var(--color-primary);
   }
 
   /* Small headings above a group of rows or a value. */
