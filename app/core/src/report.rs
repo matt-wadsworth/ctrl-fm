@@ -17,6 +17,8 @@ pub enum Step {
     Swapping,
     Finishing,
     Restoring,
+    Copying,
+    Configuring,
 }
 
 impl Step {
@@ -29,6 +31,8 @@ impl Step {
             Step::Swapping => "Installing",
             Step::Finishing => "Finishing",
             Step::Restoring => "Restoring original bundles",
+            Step::Copying => "Copying trophy images",
+            Step::Configuring => "Setting up trophies",
         }
     }
 }

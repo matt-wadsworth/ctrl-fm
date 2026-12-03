@@ -1,16 +1,27 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { ProgressOverlay } from "./components/ProgressOverlay";
 import { TitleBar, type Tab } from "./components/TitleBar";
-import { Button, Dialog, FileList } from "./components/ui";
-import { api, toEngineError } from "./lib/api";
+import { Button, Dialog, FileList, Notice } from "./components/ui";
+import { api, toEngineError, type Api } from "./lib/api";
 import { plural } from "./lib/format";
-import type { AppUpdate, EngineError, FolderKind, Progress, RestoreReport, Snapshot } from "./lib/types";
+import type {
+  AppUpdate,
+  EngineError,
+  FolderKind,
+  Progress,
+  RestoreReport,
+  Snapshot,
+  TrophyFolder,
+  TrophyReport,
+  TrophyStatus,
+} from "./lib/types";
 import { Changelog } from "./screens/Changelog";
+import { Extras } from "./screens/Extras";
 import { FirstRun } from "./screens/FirstRun";
 import { Home } from "./screens/Home";
 import { Settings } from "./screens/Settings";
 
-type TaskKind = "install" | "restore" | "uninstall" | "appUpdate";
+type TaskKind = "install" | "restore" | "uninstall" | "appUpdate" | "trophies" | "trophyUndo";
 
 interface Task {
   kind: TaskKind;
@@ -31,6 +42,8 @@ const taskTitle: Record<TaskKind, string> = {
   restore: "Restoring original bundles",
   uninstall: "Uninstalling CTRL 27",
   appUpdate: "Updating CTRL Companion",
+  trophies: "Setting up trophies",
+  trophyUndo: "Undoing trophy setup",
 };
 
 export function App() {
@@ -44,6 +57,7 @@ export function App() {
   const [checkingAppUpdate, setCheckingAppUpdate] = useState(false);
   const [appUpdateNote, setAppUpdateNote] = useState<string | null>(null);
   const [maximised, setMaximised] = useState(false);
+  const [trophies, setTrophies] = useState<TrophyStatus | null>(null);
   const requests = useRef(0);
 
   const refresh = useCallback(async (fetchManifest: boolean) => {
@@ -72,6 +86,20 @@ export function App() {
       setCheckingAppUpdate(false);
     }
   }, []);
+
+  const refreshTrophies = useCallback(async () => {
+    try {
+      setTrophies(await (await api()).trophies());
+    } catch {
+      // The Extras screen still offers its actions, and they report their own errors.
+    }
+  }, []);
+
+  // Trophy folders are read when Extras opens, and again if the user folder changes.
+  const userDir = snapshot?.userDir;
+  useEffect(() => {
+    if (tab === "extras") void refreshTrophies();
+  }, [tab, userDir, refreshTrophies]);
 
   // On launch: read the manifest and check for an app update. Neither installs anything.
   useEffect(() => {
@@ -320,6 +348,183 @@ export function App() {
     }
   };
 
+  /** Runs one trophy operation behind the progress overlay, then says how it went. */
+  const runTrophies = async (kind: "trophies" | "trophyUndo", work: (client: Api) => Promise<Prompt>) => {
+    begin(kind);
+    try {
+      const done = await work(await api());
+      setTask(null);
+      await refreshTrophies();
+      setPrompt(done);
+    } catch (failure) {
+      const engineError = toEngineError(failure);
+      setTask(null);
+      await refreshTrophies();
+      // Cancelling is the user's own choice, so it is not shown as a failure.
+      if (engineError.code !== "cancelled") {
+        setPrompt({
+          title: kind === "trophies" ? "The trophies were not set up" : "The trophy setup was not undone",
+          body: <p className="selectable">{engineError.message}</p>,
+        });
+      }
+    }
+  };
+
+  const describeTrophies = (report: TrophyReport): Prompt => ({
+    title: `${plural(report.trophies, "trophy is", "trophies are")} set up`,
+    body: (
+      <>
+        <p>
+          {report.renamed > 0
+            ? `${plural(report.renamed, "image")} renamed to <id>_trophy.png, and config.xml maps them for CTRL 27.`
+            : "The images already had the right names. config.xml maps them for CTRL 27."}
+        </p>
+        {report.unmatched > 0 && (
+          <p>
+            {plural(report.unmatched, "image")} could not be matched to a competition, so{" "}
+            {report.unmatched === 1 ? "it was" : "they were"} left alone.
+          </p>
+        )}
+        <FileList names={[report.path]} />
+        <p>If Football Manager 27 is open, use Reload Skin or restart the game to see them.</p>
+      </>
+    ),
+  });
+
+  const askInstallTrophies = (source: string, found?: TrophyFolder) =>
+    setPrompt({
+      title: "Install this trophy pack?",
+      body: (
+        <>
+          <FileList names={[source]} />
+          <p>
+            {found ? `${plural(found.trophies, "trophy", "trophies")} found. The` : "Its"} images are copied to graphics/trophy in your user
+            folder, renamed to &lt;id&gt;_trophy.png and mapped in config.xml for CTRL 27.
+          </p>
+          <p>Images already there are kept, unless the pack has a newer one for the same competition.</p>
+        </>
+      ),
+      confirm: {
+        label: "Install",
+        run: () => void runTrophies("trophies", async (client) => describeTrophies(await client.installTrophies(source))),
+      },
+    });
+
+  const askSetUpTrophies = (folder: TrophyFolder) =>
+    setPrompt({
+      title: "Set up this folder?",
+      body: (
+        <>
+          <FileList names={[folder.path]} />
+          <p>
+            {plural(folder.trophies, "trophy", "trophies")} found.{" "}
+            {folder.pending > 0
+              ? `${plural(folder.pending, "image is", "images are")} renamed to <id>_trophy.png where ${folder.pending === 1 ? "it is" : "they are"}, and config.xml is rewritten to map them for CTRL 27.`
+              : "config.xml is rewritten to map them for CTRL 27."}
+          </p>
+          <p>The original config.xml is kept beside the new one, and Undo puts the folder back as it was.</p>
+          {folder.badName && (
+            <Notice tone="warning" title="A folder named trophies does not work in the game">
+              Football Manager 27 does not show trophies from a folder with that name. Rename it to trophy first, then choose it again.
+            </Notice>
+          )}
+        </>
+      ),
+      confirm: {
+        label: "Set up",
+        run: () => void runTrophies("trophies", async (client) => describeTrophies(await client.setupTrophies(folder.path))),
+      },
+    });
+
+  const askUndoTrophies = (folder: TrophyFolder) =>
+    setPrompt({
+      title: "Undo the trophy setup?",
+      body: (
+        <>
+          <FileList names={[folder.path]} />
+          <p>
+            The images get their original names back and the original config.xml is restored. No images are removed. CTRL 27 shows its
+            built-in trophy until the folder is set up again.
+          </p>
+        </>
+      ),
+      confirm: {
+        label: "Undo",
+        run: () =>
+          void runTrophies("trophyUndo", async (client) => {
+            const report = await client.undoTrophies(folder.path);
+            return {
+              title: "The trophy folder is back as it was",
+              body: (
+                <p>
+                  {plural(report.renamed, "image")} renamed back
+                  {report.configs > 0 ? ", and the original config.xml restored." : "."}
+                </p>
+              ),
+            };
+          }),
+      },
+    });
+
+  const chooseTrophyPack = async () => {
+    try {
+      const picked = await (await api()).pickFile("Choose a trophy pack", ["zip"]);
+      if (picked) askInstallTrophies(picked);
+    } catch (failure) {
+      setPrompt({ title: "That file will not work", body: <p className="selectable">{toEngineError(failure).message}</p> });
+    }
+  };
+
+  // A folder inside graphics is set up where it is. Any other folder is a pack to copy in.
+  const chooseTrophyFolder = async () => {
+    try {
+      const client = await api();
+      const picked = await client.pickFolder("Choose a trophy folder", trophies?.defaultDir ?? snapshot?.userDir);
+      if (!picked) return;
+      const folder = await client.inspectTrophies(picked);
+      if (folder.trophies === 0) {
+        setPrompt({
+          title: "No trophies were found there",
+          body: (
+            <>
+              <FileList names={[picked]} />
+              <p>A trophy pack has PNG images named by competition ID, such as 11.png, or a config.xml that maps them to competitions.</p>
+            </>
+          ),
+        });
+      } else if (!folder.inGraphics) {
+        askInstallTrophies(picked, folder);
+      } else if (folder.state === "ready") {
+        await refreshTrophies();
+        setPrompt({
+          title: "That folder is already set up",
+          body: (
+            <>
+              <p>{plural(folder.trophies, "trophy is", "trophies are")} named and mapped for CTRL 27. There is nothing to do.</p>
+              {folder.badName && (
+                <Notice tone="warning" title="A folder named trophies does not work in the game">
+                  Football Manager 27 does not show trophies from a folder with that name. Close the game, then rename it to trophy.
+                </Notice>
+              )}
+            </>
+          ),
+        });
+      } else {
+        askSetUpTrophies(folder);
+      }
+    } catch (failure) {
+      setPrompt({ title: "That folder will not work", body: <p className="selectable">{toEngineError(failure).message}</p> });
+    }
+  };
+
+  const openTrophyFolder = async (path: string) => {
+    try {
+      await (await api()).openTrophyFolder(path);
+    } catch (failure) {
+      setPrompt({ title: "Could not open the folder", body: <p>{toEngineError(failure).message}</p> });
+    }
+  };
+
   const openLink = (url: string) => void api().then((client) => client.openLink(url).catch(() => {}));
 
   const cancelTask = async () => {
@@ -374,6 +579,18 @@ export function App() {
             />
           ))}
         {tab === "changelog" && <Changelog snapshot={snapshot} onOpenLink={openLink} />}
+        {tab === "extras" && (
+          <Extras
+            snapshot={snapshot}
+            trophies={trophies}
+            onOpenLink={openLink}
+            onInstallTrophies={() => void chooseTrophyPack()}
+            onChooseTrophyFolder={() => void chooseTrophyFolder()}
+            onSetUpTrophies={askSetUpTrophies}
+            onUndoTrophies={askUndoTrophies}
+            onOpenTrophyFolder={(path) => void openTrophyFolder(path)}
+          />
+        )}
         {tab === "settings" && (
           <Settings
             snapshot={snapshot}

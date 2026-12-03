@@ -3,7 +3,7 @@
 // &mac to see the macOS title bar.
 
 import type { Api } from "./api";
-import type { BundlePlan, Compatibility, HomeState, Progress, Snapshot } from "./types";
+import type { BundlePlan, Compatibility, HomeState, Progress, Snapshot, TrophyFolder } from "./types";
 
 const names = [
   "ui-backgrounds_assets_.bundle",
@@ -119,6 +119,32 @@ export function mockApi(): Api {
   let log: ((line: string) => void) | null = null;
   let cancelled = false;
 
+  // ?trophies=ready|needsSetup previews the Extras screen with a pack in place.
+  const trophyDir = mac
+    ? "/Users/matt/Library/Application Support/Sports Interactive/Football Manager 27/graphics/trophy"
+    : "C:\\Users\\matt\\Documents\\Sports Interactive\\Football Manager 27\\graphics\\trophy";
+  const asked = params.get("trophies");
+  let trophyFolder: TrophyFolder = {
+    path: trophyDir,
+    state: asked === "ready" ? "ready" : asked === "needsSetup" ? "needsSetup" : "missing",
+    trophies: asked ? 2584 : 0,
+    pending: asked === "needsSetup" ? 2584 : 0,
+    unmatched: 0,
+    canUndo: asked === "ready",
+    isDefault: true,
+    inGraphics: true,
+    // ?badname previews the warning for a folder named trophies.
+    badName: params.has("badname"),
+  };
+  const setUpTrophies = async () => {
+    await run([
+      ["copying", "Copying trophy images", 0, 85],
+      ["configuring", "Setting up trophies", 92, 100],
+    ]);
+    trophyFolder = { ...trophyFolder, state: "ready", trophies: 2584, pending: 0, canUndo: true };
+    return { path: trophyDir, copied: 2600, trophies: 2584, renamed: 2584, unmatched: 0 };
+  };
+
   const run = async (steps: Array<[Progress["step"], string, number, number]>) => {
     cancelled = false;
     for (const [step, label, from, to] of steps) {
@@ -165,7 +191,17 @@ export function mockApi(): Api {
     },
     setUserDir: async () => {},
     pickFolder: async () => "D:\\Games\\Steam\\steamapps\\common\\Football Manager 27",
+    pickFile: async () => "C:\\Users\\matt\\Downloads\\sortitoutsi Trophies Megapack 2026.11.zip",
     openFolder: async () => {},
+    trophies: async () => ({ defaultDir: trophyDir, folders: [trophyFolder] }),
+    inspectTrophies: async (path) => ({ ...trophyFolder, path, state: "needsSetup", trophies: 2584, pending: 2584, isDefault: false }),
+    installTrophies: setUpTrophies,
+    setupTrophies: setUpTrophies,
+    undoTrophies: async () => {
+      trophyFolder = { ...trophyFolder, state: "needsSetup", pending: trophyFolder.trophies, canUndo: false };
+      return { path: trophyDir, renamed: 2584, configs: 1 };
+    },
+    openTrophyFolder: async () => {},
     openLink: async (url) => {
       window.open(url, "_blank", "noopener");
     },

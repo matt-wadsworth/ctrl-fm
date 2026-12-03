@@ -10,6 +10,10 @@ import type {
   Progress,
   RestoreReport,
   Snapshot,
+  TrophyFolder,
+  TrophyReport,
+  TrophyStatus,
+  TrophyUndoReport,
 } from "./types";
 
 export interface Api {
@@ -21,7 +25,18 @@ export interface Api {
   setGameDir(path: string): Promise<void>;
   setUserDir(path: string): Promise<void>;
   pickFolder(title: string, startAt?: string | null): Promise<string | null>;
+  pickFile(title: string, extensions: string[], startAt?: string | null): Promise<string | null>;
   openFolder(which: FolderKind): Promise<void>;
+  /** The trophy folders the app knows about. Reads only. */
+  trophies(): Promise<TrophyStatus>;
+  /** Looks at a folder before anything is changed in it. */
+  inspectTrophies(path: string): Promise<TrophyFolder>;
+  /** Copies a pack (a ZIP file or a folder) into graphics/trophy and sets it up. */
+  installTrophies(source: string): Promise<TrophyReport>;
+  /** Sets up a folder that is already inside the graphics folder. */
+  setupTrophies(path: string): Promise<TrophyReport>;
+  undoTrophies(path: string): Promise<TrophyUndoReport>;
+  openTrophyFolder(path: string): Promise<void>;
   openLink(url: string): Promise<void>;
   relaunchElevated(): Promise<void>;
   /** Asks Steam to verify the game files. Steam shows its own progress. */
@@ -72,7 +87,23 @@ async function tauriApi(): Promise<Api> {
       const picked = await dialog.open({ directory: true, multiple: false, title, defaultPath: startAt ?? undefined });
       return typeof picked === "string" ? picked : null;
     },
+    pickFile: async (title, extensions, startAt) => {
+      const picked = await dialog.open({
+        directory: false,
+        multiple: false,
+        title,
+        defaultPath: startAt ?? undefined,
+        filters: [{ name: extensions.map((extension) => extension.toUpperCase()).join(", "), extensions }],
+      });
+      return typeof picked === "string" ? picked : null;
+    },
     openFolder: (which) => invoke("open_folder", { which }),
+    trophies: () => invoke<TrophyStatus>("trophies"),
+    inspectTrophies: (path) => invoke<TrophyFolder>("inspect_trophies", { path }),
+    installTrophies: (source) => invoke<TrophyReport>("install_trophies", { source }),
+    setupTrophies: (path) => invoke<TrophyReport>("setup_trophies", { path }),
+    undoTrophies: (path) => invoke<TrophyUndoReport>("undo_trophies", { path }),
+    openTrophyFolder: (path) => invoke("open_trophy_folder", { path }),
     openLink: (url) => invoke("open_link", { url }),
     relaunchElevated: () => invoke("relaunch_elevated"),
     verifyGameFiles: () => invoke("verify_game_files"),

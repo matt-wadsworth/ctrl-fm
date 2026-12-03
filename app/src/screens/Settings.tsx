@@ -1,5 +1,4 @@
-import type { ReactNode } from "react";
-import { Button, Card, FolderIcon } from "../components/ui";
+import { Action, Button, Card, OpenButton, Row } from "../components/ui";
 import { formatBytes, plural, storeName } from "../lib/format";
 import type { AppUpdate, FolderKind, Snapshot } from "../lib/types";
 
@@ -31,7 +30,7 @@ export function Settings(props: SettingsProps) {
 
         <div className="mt-6 space-y-3">
           <Card>
-            <h2 className="label">Folders</h2>
+            <h2 className="card-title">Folders</h2>
             <Row
               title="Game folder"
               detail={
@@ -65,7 +64,7 @@ export function Settings(props: SettingsProps) {
           </Card>
 
           <Card>
-            <h2 className="label">Backups</h2>
+            <h2 className="card-title">Backups</h2>
             <Row
               title="Original bundles"
               detail={
@@ -109,7 +108,7 @@ export function Settings(props: SettingsProps) {
           </Card>
 
           <Card>
-            <h2 className="label">App</h2>
+            <h2 className="card-title">App</h2>
             <Action
               title={`CTRL Companion ${snapshot?.appVersion ?? ""}`}
               body={
@@ -140,48 +139,11 @@ export function Settings(props: SettingsProps) {
             />
             <p className="mt-4 border-t border-line pt-3 text-[12px] text-text-faint">
               CTRL Companion only connects to GitHub, to read the release list and download files. It sends no data about you. Fonts: Big
-              Shoulders and Inter, under the SIL Open Font License.
+              Shoulders and Geist, under the SIL Open Font License.
             </p>
           </Card>
         </div>
       </div>
     </div>
-  );
-}
-
-function Row({ title, detail, value, actions }: { title: string; detail?: string; value: string; actions: ReactNode }) {
-  return (
-    <div className="mt-3 flex items-center gap-4 border-t border-line pt-3 first-of-type:border-t-0 first-of-type:pt-0">
-      <div className="min-w-0 flex-1">
-        <p className="font-medium text-text">
-          {title}
-          {detail && <span className="ml-2 text-[13px] font-normal text-text-faint">{detail}</span>}
-        </p>
-        <p className="selectable mt-0.5 truncate font-mono text-[12px] text-text-soft" title={value}>
-          {value}
-        </p>
-      </div>
-      <div className="flex shrink-0 items-center gap-2">{actions}</div>
-    </div>
-  );
-}
-
-function Action({ title, body, button }: { title: string; body: string; button: ReactNode }) {
-  return (
-    <div className="mt-3 flex items-center gap-4 border-t border-line pt-3">
-      <div className="min-w-0 flex-1">
-        <p className="font-medium text-text">{title}</p>
-        <p className="mt-0.5 text-[13px] text-text-soft">{body}</p>
-      </div>
-      {button}
-    </div>
-  );
-}
-
-function OpenButton({ label, onClick }: { label: string; onClick: () => void }) {
-  return (
-    <Button size="sm" variant="ghost" className="w-9 px-0" aria-label={label} title={label} onClick={onClick}>
-      <FolderIcon />
-    </Button>
   );
 }

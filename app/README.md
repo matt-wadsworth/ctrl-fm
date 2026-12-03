@@ -6,7 +6,7 @@ A small desktop app for Windows and macOS that installs, updates, repairs and re
 
 | Path | What it is |
 | --- | --- |
-| `core/` | `ctrl-core`, the install engine. Discovery, manifest fetch and verification, download, hashing, backup, staged swap, restore, state file and log. No UI code. |
+| `core/` | `ctrl-core`, the install engine. Discovery, manifest fetch and verification, download, hashing, backup, staged swap, restore, trophy pack setup, state file and log. No UI code. |
 | `cli/` | `ctrl-cli`, a command line front end for the engine, plus the release tooling (`keygen`, `sign`, `verify`, `baseline`, `build-manifest`). |
 | `src-tauri/` | The desktop shell. It passes commands to the core and forwards progress to the window. |
 | `src/` | The window: React with Tailwind v4. |
@@ -35,6 +35,22 @@ If the app or the machine stops during step 7, the journal is still uncommitted 
 
 A `ctrl-27` skin folder that contains `.git` is treated as a working copy of the skin source and is never touched.
 
+## Extras
+
+The Extras tab holds optional additions to the skin. Each one is a card on `src/screens/Extras.tsx` with its engine code in a module of its own.
+
+### Trophies
+
+`core/src/trophies.rs`. The skin looks a trophy up as `graphics/pictures/comp/trophy<id>/logo`, where `<id>` is the competition ID. Setting a folder up means:
+
+1. Work out each PNG's competition: from the pack's own `config.xml` when it lists the image (`.../comp/<id>/trophy`), and from a numeric file name otherwise.
+2. Write `ctrl-27-trophies.json` in the folder, recording every rename, and copy the original config to `config.xml.ctrl-27-backup`.
+3. Rename each image to `<id>_trophy.png` and write a `config.xml` that maps it to the skin's key. Mappings for images that match no competition are carried over.
+
+Running it again changes nothing, and Undo reverses it from the record. Installing a pack (a ZIP or a folder) copies its PNGs and configs to a staging folder beside `graphics/trophy` first, so cancelling or a pack with no trophies leaves the folder as it was. A newer pack installed over an old one replaces the images it has and keeps the rest.
+
+`ctrl-cli trophies` shows the folders, and `ctrl-cli trophies install|setup|undo <path>` runs the same operations.
+
 ## Where things are kept
 
 | Item | Windows | macOS |
@@ -59,7 +75,7 @@ pnpm sync-theme                # reads the skin from its default folder, or CTRL
 pnpm sync-theme --check        # fails if tokens.css is out of date
 ```
 
-The CTRL 27 wordmark on Home uses Big Shoulders in uppercase, and everything else uses Inter. Both are bundled through Fontsource, so the first screen is styled offline. Dark text on the yellow primary button has a contrast ratio of about 12.6 to 1.
+The CTRL 27 wordmark on Home uses Big Shoulders in uppercase, and everything else uses Geist. Both are bundled through Fontsource, so the first screen is styled offline. Dark text on the yellow primary button has a contrast ratio of about 12.6 to 1.
 
 ## Home artwork
 

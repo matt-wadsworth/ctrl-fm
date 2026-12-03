@@ -1,10 +1,11 @@
 import logo from "../assets/home/logo.webp";
 
-export type Tab = "home" | "changelog" | "settings";
+export type Tab = "home" | "changelog" | "extras" | "settings";
 
 const tabs: Array<{ id: Tab; label: string }> = [
   { id: "home", label: "Home" },
   { id: "changelog", label: "Changelog" },
+  { id: "extras", label: "Extras" },
   { id: "settings", label: "Settings" },
 ];
 

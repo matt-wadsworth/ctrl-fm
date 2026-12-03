@@ -92,7 +92,9 @@ export type Step =
   | "staging"
   | "swapping"
   | "finishing"
-  | "restoring";
+  | "restoring"
+  | "copying"
+  | "configuring";
 
 export interface Progress {
   step: Step;
@@ -138,6 +140,49 @@ export interface EngineError {
     | "other";
   message: string;
   names: string[];
+}
+
+// Trophy packs. Keep in step with core/src/trophies.rs.
+
+export type TrophyState = "missing" | "empty" | "needsSetup" | "ready";
+
+export interface TrophyFolder {
+  path: string;
+  state: TrophyState;
+  /** Images matched to a competition. */
+  trophies: number;
+  /** Of those, how many still have to be renamed. */
+  pending: number;
+  /** Images that could not be matched to a competition. */
+  unmatched: number;
+  /** True when this app changed the folder and can put it back. */
+  canUndo: boolean;
+  /** True for graphics/trophy, where packs are installed. */
+  isDefault: boolean;
+  /** True when the folder is inside the user's graphics folder. */
+  inGraphics: boolean;
+  /** True when the folder is named trophies, which the game does not show trophies from. */
+  badName: boolean;
+}
+
+export interface TrophyStatus {
+  /** Null until the user folder is known. */
+  defaultDir: string | null;
+  folders: TrophyFolder[];
+}
+
+export interface TrophyReport {
+  path: string;
+  copied: number;
+  trophies: number;
+  renamed: number;
+  unmatched: number;
+}
+
+export interface TrophyUndoReport {
+  path: string;
+  renamed: number;
+  configs: number;
 }
 
 export type FolderKind = "logs" | "backups" | "game" | "user" | "skin";

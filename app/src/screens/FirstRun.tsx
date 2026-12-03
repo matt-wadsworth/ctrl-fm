@@ -42,7 +42,7 @@ export function FirstRun({
         )}
 
         <Card className="mt-5">
-          <h2 className="label">Game folder</h2>
+          <h2 className="card-title">Game folder</h2>
           {snapshot.game ? (
             <p className="mt-2 flex items-center gap-2 text-positive">
               <CheckIcon />
@@ -85,7 +85,7 @@ export function FirstRun({
 
         {(needsUser || !needsGame) && (
           <Card className="mt-3">
-            <h2 className="label">User folder</h2>
+            <h2 className="card-title">User folder</h2>
             {snapshot.userDir ? (
               <p className="mt-2 flex items-center gap-2 text-positive">
                 <CheckIcon />

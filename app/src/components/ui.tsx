@@ -4,7 +4,7 @@ type Variant = "primary" | "secondary" | "ghost" | "danger";
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: Variant;
-  size?: "md" | "sm";
+  size?: "md" | "sm" | "icon";
 }
 
 const variants: Record<Variant, string> = {
@@ -16,9 +16,9 @@ const variants: Record<Variant, string> = {
     "bg-fill text-negative hover:bg-negative hover:text-bg active:brightness-95 disabled:text-text-faint disabled:hover:bg-fill",
 };
 
-/** 44 px tall with a 10 px radius, as in the plan. `sm` is for rows in Settings. */
+/** 44 px tall with a 10 px radius, as in the plan. `sm` is for rows in Settings, `icon` for a square button holding one icon. */
 export function Button({ variant = "secondary", size = "md", className = "", type = "button", ...rest }: ButtonProps) {
-  const sizing = size === "md" ? "h-11 px-5 text-[15px]" : "h-9 px-3.5 text-[13px]";
+  const sizing = { md: "h-11 px-5 text-[15px]", sm: "h-9 px-3.5 text-[13px]", icon: "h-9 w-9" }[size];
   return (
     <button
       type={type}
@@ -149,6 +149,67 @@ export function Dialog({
   );
 }
 
+/** A named value in a card, such as a folder and its path, with its buttons. */
+export function Row({
+  title,
+  status,
+  detail,
+  value,
+  actions,
+}: {
+  title: string;
+  status?: ReactNode;
+  detail?: string;
+  value: string;
+  actions: ReactNode;
+}) {
+  return (
+    <div className="mt-3 flex items-center gap-4 border-t border-line pt-3 first-of-type:border-t-0 first-of-type:pt-0">
+      <div className="min-w-0 flex-1">
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 font-medium text-text">
+          {title}
+          {status}
+          {detail && <span className="text-[13px] font-normal text-text-faint">{detail}</span>}
+        </p>
+        <p className="selectable mt-0.5 truncate font-mono text-[12px] text-text-soft" title={value}>
+          {value}
+        </p>
+      </div>
+      <div className="flex shrink-0 items-center gap-2">{actions}</div>
+    </div>
+  );
+}
+
+/** Something the user can do, in a card: what it is, what it does, and its button. */
+export function Action({ title, body, button }: { title: ReactNode; body: string; button: ReactNode }) {
+  return (
+    <div className="mt-3 flex items-center gap-4 border-t border-line pt-3">
+      <div className="min-w-0 flex-1">
+        <p className="font-medium text-text">{title}</p>
+        <p className="mt-0.5 text-[13px] text-text-soft">{body}</p>
+      </div>
+      {button}
+    </div>
+  );
+}
+
+export function OpenButton({ label, onClick }: { label: string; onClick: () => void }) {
+  return (
+    <Button size="icon" variant="ghost" aria-label={label} title={label} onClick={onClick}>
+      <FolderIcon />
+    </Button>
+  );
+}
+
+export function Badge({ children, className, dot }: { children: string; className: string; dot?: boolean }) {
+  return (
+    <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[12px] font-medium ${className}`}>
+      {dot && <span className="size-1.5 rounded-full bg-current" aria-hidden />}
+      {children}
+    </span>
+  );
+}
+
 /** A list of file names, for dialogs that need to say exactly which files. */
 export function FileList({ names }: { names: string[] }) {
   if (names.length === 0) return null;
@@ -172,13 +233,15 @@ export function Spinner({ className = "" }: { className?: string }) {
   );
 }
 
-// Icons share one grid and one stroke weight so they read as a set.
-const icon = { width: 18, height: 18, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round" } as const;
+// Icons are filled shapes drawn on the 18 px grid they render at, with straight
+// edges on whole pixels so they stay sharp. Details are cut out of the shape, so
+// they take the colour of whatever sits behind.
+const icon = { width: 18, height: 18, viewBox: "0 0 18 18", fill: "currentColor", fillRule: "evenodd", clipRule: "evenodd", className: "shrink-0" } as const;
 
 export function CheckIcon() {
   return (
     <svg {...icon} aria-hidden>
-      <path d="m5 12.5 4.5 4.5L19 7.5" />
+      <path d="M9 1a8 8 0 1 0 0 16A8 8 0 0 0 9 1ZM5.17 9.83l2.81 2.82 4.88-5.55a.75.75 0 0 0-1.12-1l-3.82 4.35-1.69-1.68a.75.75 0 0 0-1.06 1.06Z" />
     </svg>
   );
 }
@@ -186,8 +249,7 @@ export function CheckIcon() {
 export function WarningIcon() {
   return (
     <svg {...icon} aria-hidden>
-      <path d="M12 4 2.8 19.5h18.4L12 4Z" />
-      <path d="M12 10v4.5M12 17.2v.1" />
+      <path d="M8.2 3.4Q9 2 9.8 3.4l6.4 11.2Q17 16 15.4 16H2.6Q1 16 1.8 14.6L8.2 3.4ZM9 7a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V8a1 1 0 0 1 1-1ZM9 12.5a1 1 0 1 0 0 2 1 1 0 0 0 0-2Z" />
     </svg>
   );
 }
@@ -195,8 +257,7 @@ export function WarningIcon() {
 export function InfoIcon() {
   return (
     <svg {...icon} aria-hidden>
-      <circle cx="12" cy="12" r="9" />
-      <path d="M12 11v5.5M12 7.6v.1" />
+      <path d="M9 1a8 8 0 1 0 0 16A8 8 0 0 0 9 1ZM9 4a1 1 0 1 0 0 2 1 1 0 0 0 0-2ZM9 8a1 1 0 0 1 1 1v3a1 1 0 0 1-2 0V9a1 1 0 0 1 1-1Z" />
     </svg>
   );
 }
@@ -204,14 +265,14 @@ export function InfoIcon() {
 export function FolderIcon() {
   return (
     <svg {...icon} aria-hidden>
-      <path d="M3 7.5a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7.5Z" />
+      <path d="M3.5 3A1.5 1.5 0 0 0 2 4.5v9A1.5 1.5 0 0 0 3.5 15h11a1.5 1.5 0 0 0 1.5-1.5v-7A1.5 1.5 0 0 0 14.5 5H9.4L8.1 3.5A1.5 1.5 0 0 0 7 3H3.5Z" />
     </svg>
   );
 }
 
 export function ArrowIcon() {
   return (
-    <svg {...icon} aria-hidden>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="shrink-0" aria-hidden>
       <path d="M5 12h14M13 6l6 6-6 6" />
     </svg>
   );

@@ -20,6 +20,7 @@ pub mod report;
 pub mod restore;
 pub mod state;
 pub mod status;
+pub mod trophies;
 pub mod util;
 pub mod vdf;
 

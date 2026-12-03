@@ -15,6 +15,7 @@ use ctrl_core::report::{Context, Progress, Reporter};
 use ctrl_core::restore::{self, RestoreReport};
 use ctrl_core::state::State;
 use ctrl_core::status::{self, ManifestSource, Snapshot};
+use ctrl_core::trophies::{self, TrophyFolder, TrophyReport, TrophyStatus, TrophyUndoReport};
 use ctrl_core::{plan, Error, Platform};
 use serde::Serialize;
 use tauri::{AppHandle, Emitter};
@@ -307,12 +308,91 @@ fn open_folder(app: AppHandle, which: String) -> UiResult<()> {
         .map_err(|error| UiError::other(format!("Could not open {}: {error}", path.display())))
 }
 
-/// Opens a link in the browser. Only the project's own pages are allowed.
+/// The trophy folders the app knows about. Reads only.
+#[tauri::command]
+async fn trophies() -> UiResult<TrophyStatus> {
+    blocking(move || {
+        let ctx = Context::new(dirs()?, platform()?, APP_VERSION, &QuietReporter);
+        Ok(trophies::status(&ctx))
+    })
+    .await
+}
+
+/// Looks at a folder the user picked, before anything is changed in it.
+#[tauri::command]
+async fn inspect_trophies(path: PathBuf) -> UiResult<TrophyFolder> {
+    blocking(move || {
+        let ctx = Context::new(dirs()?, platform()?, APP_VERSION, &QuietReporter);
+        Ok(trophies::inspect(&ctx, &path))
+    })
+    .await
+}
+
+/// Runs one trophy operation with progress sent to the window.
+async fn trophy_task<T, F>(app: AppHandle, shared: Arc<Shared>, work: F) -> UiResult<T>
+where
+    T: Send + 'static,
+    F: FnOnce(&Context<'_>) -> ctrl_core::Result<T> + Send + 'static,
+{
+    blocking(move || {
+        let _busy = Busy::claim(&shared)?;
+        let reporter = WindowReporter {
+            app,
+            shared: shared.clone(),
+        };
+        let ctx = Context::new(dirs()?, platform()?, APP_VERSION, &reporter);
+        let result = work(&ctx);
+        if let Err(error) = &result {
+            ctx.log(format!("Trophies: {error}"));
+        }
+        Ok(result?)
+    })
+    .await
+}
+
+/// Copies a trophy pack (a ZIP file or a folder) into `graphics/trophy` and
+/// sets it up for the skin.
+#[tauri::command]
+async fn install_trophies(app: AppHandle, shared: tauri::State<'_, Arc<Shared>>, source: PathBuf) -> UiResult<TrophyReport> {
+    trophy_task(app, shared.inner().clone(), move |ctx| trophies::install(ctx, &source)).await
+}
+
+/// Sets up a trophy folder that is already inside the `graphics` folder.
+#[tauri::command]
+async fn setup_trophies(app: AppHandle, shared: tauri::State<'_, Arc<Shared>>, path: PathBuf) -> UiResult<TrophyReport> {
+    trophy_task(app, shared.inner().clone(), move |ctx| trophies::setup(ctx, &path)).await
+}
+
+#[tauri::command]
+async fn undo_trophies(app: AppHandle, shared: tauri::State<'_, Arc<Shared>>, path: PathBuf) -> UiResult<TrophyUndoReport> {
+    trophy_task(app, shared.inner().clone(), move |ctx| trophies::undo(ctx, &path)).await
+}
+
+/// Opens a trophy folder in the file manager. Only a folder the app lists
+/// itself is opened, never an arbitrary path from the window.
+#[tauri::command]
+fn open_trophy_folder(app: AppHandle, path: PathBuf) -> UiResult<()> {
+    let ctx = Context::new(dirs()?, platform()?, APP_VERSION, &QuietReporter);
+    let known = trophies::status(&ctx)
+        .folders
+        .into_iter()
+        .any(|folder| folder.path == path && folder.path.is_dir());
+    if !known {
+        return Err(UiError::other("That folder does not exist yet."));
+    }
+    app.opener()
+        .open_path(path.to_string_lossy(), None::<&str>)
+        .map_err(|error| UiError::other(format!("Could not open {}: {error}", path.display())))
+}
+
+/// Opens a link in the browser. Only the project's own pages and the pages
+/// it recommends are allowed.
 #[tauri::command]
 fn open_link(app: AppHandle, url: String) -> UiResult<()> {
     const ALLOWED: &[&str] = &[
         "https://github.com/matt-wadsworth/ctrl-fm",
         "https://help.steampowered.com/",
+        "https://sortitoutsi.net/",
     ];
     if !ALLOWED.iter().any(|prefix| url.starts_with(prefix)) {
         return Err(UiError::other("That link is not one CTRL Companion opens."));
@@ -394,6 +474,12 @@ fn main() {
             open_link,
             relaunch_elevated,
             verify_game_files,
+            trophies,
+            inspect_trophies,
+            install_trophies,
+            setup_trophies,
+            undo_trophies,
+            open_trophy_folder,
         ])
         .run(tauri::generate_context!())
         .expect("CTRL Companion could not start");

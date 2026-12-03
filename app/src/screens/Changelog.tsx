@@ -1,4 +1,4 @@
-import { Button, Card } from "../components/ui";
+import { Badge, Button, Card } from "../components/ui";
 import { formatDate } from "../lib/format";
 import type { Snapshot } from "../lib/types";
 
@@ -62,9 +62,6 @@ export function Changelog({ snapshot, onOpenLink }: { snapshot: Snapshot | null;
   );
 }
 
-function Badge({ children, className }: { children: string; className: string }) {
-  return <span className={`rounded-full px-2.5 py-0.5 text-[12px] font-medium ${className}`}>{children}</span>;
-}
 
 /**
  * Changelog lines are written as "Area - What changed". The area is shown

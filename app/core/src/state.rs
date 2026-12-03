@@ -24,6 +24,9 @@ pub struct State {
     pub user_dir: Option<PathBuf>,
     #[serde(default)]
     pub installed: Option<Installed>,
+    /// Trophy folders the user has set up, other than `graphics/trophy`.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub trophy_dirs: Vec<PathBuf>,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]

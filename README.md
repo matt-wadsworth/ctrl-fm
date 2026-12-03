@@ -22,6 +22,20 @@ When a new release is out, the app shows **Update**. It downloads only the files
 - Notices when a game update has replaced the patched bundles, and waits for a matching CTRL 27 release.
 - Connects only to `ctrl.mw90.xyz` and GitHub, to read the release list and download files. It sends no data about you.
 
+### Trophies
+
+CTRL 27 shows each competition's own trophy when you have a trophy pack, and a built-in trophy when you do not. The **Extras** tab sets a pack up for you:
+
+1. Download the [Trophies Megapack](https://sortitoutsi.net/graphics/style/32/trophies-megapack) from sortitoutsi. It is the pack we recommend.
+2. In CTRL Companion, open **Extras**, choose **Choose ZIP** and pick the download.
+3. If Football Manager 27 is open, use **Reload Skin** or restart the game.
+
+The app copies the images to `graphics/trophy` in your user data folder, renames each one to `<id>_trophy.png` and writes a `config.xml` that maps them for the skin. The suffix stops the images clashing with other graphics packs that name files by ID alone.
+
+If you already have a trophy folder in `graphics`, choose **Choose folder** and the app sets it up where it is. The game does not show trophies from a folder named `trophies`, so the app warns you if yours is: rename it to `trophy`. The original `config.xml` is kept beside the new one, and **Undo** puts the folder back as it was.
+
+Other packs work when their images are named by competition ID (such as `11.png`) or mapped to competitions in a `config.xml`. RAR and 7z archives need extracting first: choose the extracted folder.
+
 ### First run
 
 CTRL Companion is not code signed, so Windows and macOS warn you the first time. Each release lists SHA-256 checksums in `SHA256SUMS.txt` if you want to check your download.

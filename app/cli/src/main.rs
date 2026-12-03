@@ -14,7 +14,7 @@ use ctrl_core::publish::{self, BuildInput};
 use ctrl_core::report::{Context, Progress, Reporter};
 use ctrl_core::state::State;
 use ctrl_core::status::{self, ManifestSource};
-use ctrl_core::{gamever, restore, util, Error, Platform, Result};
+use ctrl_core::{gamever, restore, trophies, util, Error, Platform, Result};
 
 #[derive(Parser)]
 #[command(name = "ctrl-cli", version, about = "Install, update and remove CTRL 27 from the command line")]
@@ -72,6 +72,13 @@ enum Command {
     Uninstall {
         #[command(flatten)]
         target: Target,
+    },
+    /// Show the trophy folders, or install, set up or undo a trophy pack.
+    Trophies {
+        #[command(flatten)]
+        target: Target,
+        #[command(subcommand)]
+        action: Option<TrophyAction>,
     },
     /// Create a manifest signing key pair.
     Keygen {
@@ -160,6 +167,16 @@ enum Command {
         #[arg(long)]
         uploads: Option<PathBuf>,
     },
+}
+
+#[derive(Subcommand)]
+enum TrophyAction {
+    /// Copy a pack (a ZIP file or a folder) into graphics/trophy and set it up.
+    Install { source: PathBuf },
+    /// Set up a folder that is already inside the graphics folder.
+    Setup { folder: PathBuf },
+    /// Put a folder back as it was before it was set up.
+    Undo { folder: PathBuf },
 }
 
 struct Console {
@@ -330,6 +347,57 @@ fn run(command: Command) -> Result<()> {
             let report = restore::uninstall(&ctx, &game, Some(&user_dir), manifest.as_ref())?;
             print_restore(&report);
             println!("Skin files removed: {}", report.skin_files_removed);
+            Ok(())
+        }
+        Command::Trophies { target, action } => {
+            let session = session(&target)?;
+            let ctx = Context::new(session.dirs.clone(), session.platform, env!("CARGO_PKG_VERSION"), &console);
+            if let Some(dir) = &target.user_dir {
+                status::set_user_dir(&ctx, dir)?;
+            }
+            status::resolve_folders(&ctx, &mut State::load(&ctx.dirs));
+            let print = |report: trophies::TrophyReport| {
+                println!(
+                    "\n{} trophies are set up in {}. {} copied, {} renamed, {} not matched to a competition.",
+                    report.trophies,
+                    report.path.display(),
+                    report.copied,
+                    report.renamed,
+                    report.unmatched
+                );
+            };
+            match action {
+                None => {
+                    let found = trophies::status(&ctx);
+                    if found.folders.is_empty() {
+                        println!("The user data folder was not found. Pass --user-dir.");
+                    }
+                    for folder in found.folders {
+                        println!(
+                            "{:?}: {} ({} trophies, {} to rename, {} not matched)",
+                            folder.state,
+                            folder.path.display(),
+                            folder.trophies,
+                            folder.pending,
+                            folder.unmatched
+                        );
+                        if folder.bad_name {
+                            println!("  The game does not show trophies from a folder named trophies. Rename it to trophy.");
+                        }
+                    }
+                }
+                Some(TrophyAction::Install { source }) => print(trophies::install(&ctx, &source)?),
+                Some(TrophyAction::Setup { folder }) => print(trophies::setup(&ctx, &folder)?),
+                Some(TrophyAction::Undo { folder }) => {
+                    let report = trophies::undo(&ctx, &folder)?;
+                    println!(
+                        "{} images renamed back and {} config files restored in {}.",
+                        report.renamed,
+                        report.configs,
+                        report.path.display()
+                    );
+                }
+            }
             Ok(())
         }
         Command::Keygen { out } => {
