@@ -49,17 +49,14 @@ jobs:
             index($0, heading) == 1 { on = 1; next }
             /^## \[/ || /^\[[^]]+\]: / { on = 0 }
             on' app/CHANGELOG.md)
-          if [ -z "$(printf '%s
-
-' "$notes" | tr -d '[:space:]')" ]; then
+          if [ -z "$(echo "$notes" | tr -d '[:space:]')" ]; then
             echo "app/CHANGELOG.md has no entry for $APP_VERSION." >&2
             exit 1
           fi
           {
             echo 'RELEASE_NOTES<<CTRL_NOTES_END'
-            printf '%s
-
-' "$notes"
+            echo "$notes"
+            echo
             echo '**Windows:** download the `setup.exe`. **macOS:** download the `.dmg`. The app is not code signed, so both systems warn on first run: see the [first run steps](https://github.com/matt-wadsworth/ctrl-fm#first-run). Checksums are in `SHA256SUMS.txt`.'
             echo 'CTRL_NOTES_END'
           } >> "$GITHUB_ENV"
