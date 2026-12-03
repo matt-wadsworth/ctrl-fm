@@ -241,6 +241,18 @@ try {
             & gh release create $Tag --repo $Repo --title $Title --notes-file $Notes @Flags
             if ($LASTEXITCODE -ne 0) { throw "Could not create release $Tag." }
         }
+        else {
+            # Skip files the release already holds unchanged, so publishing a
+            # version again never takes a download offline to replace it.
+            $held = @{}
+            foreach ($asset in (& gh release view $Tag --repo $Repo --json assets | ConvertFrom-Json).assets) {
+                $held[$asset.name] = $asset.digest
+            }
+            $Files = @($Files | Where-Object {
+                    $digest = $held[(Split-Path -Leaf $_)]
+                    -not $digest -or $digest -ne ('sha256:' + (Get-FileHash -LiteralPath $_ -Algorithm SHA256).Hash.ToLowerInvariant())
+                })
+        }
         if ($Files) {
             & gh release upload $Tag @Files --repo $Repo --clobber
             if ($LASTEXITCODE -ne 0) { throw 'Upload failed. Run the script again: finished uploads are replaced, not duplicated.' }
