@@ -52,6 +52,14 @@ CTRL Companion is not code signed, so Windows and macOS warn you the first time.
 3. Open **System Settings > Privacy & Security**, scroll to Security, and choose **Open Anyway** beside CTRL Companion.
 4. The first time it changes game files, macOS may ask for **App Management** permission. Allow it in **System Settings > Privacy & Security > App Management**.
 
+If macOS says CTRL Companion "is damaged and can't be opened" and offers to move it to the Bin, choose **Cancel**. The app is not damaged: macOS flags every app it downloads, and refuses unsigned ones outright on some versions. Clear the flag by opening **Terminal** and running:
+
+```sh
+xattr -cr "/Applications/CTRL Companion.app"
+```
+
+Then open the app again. You only need to do this once per download.
+
 ### Game Pass
 
 Game Pass keeps the game folder locked, so the app often cannot write to it. The app tells you when that happens. Use the manual steps below instead.
