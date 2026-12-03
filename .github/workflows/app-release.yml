@@ -57,7 +57,7 @@ jobs:
             echo 'RELEASE_NOTES<<CTRL_NOTES_END'
             echo "$notes"
             echo
-            echo '**Windows:** download the `setup.exe`. **macOS:** download the `.dmg`. The app is not code signed, so both systems warn on first run: see the [first run steps](https://github.com/matt-wadsworth/ctrl-fm#first-run). Checksums are in `SHA256SUMS.txt`.'
+            echo '**Windows:** download the `setup.exe`. **macOS:** download the `.dmg`. The app is not code signed, so both systems warn on first run: see the [first run steps](https://github.com/matt-wadsworth/ctrl-fm#first-run). If macOS says the app is damaged, it is not: run `xattr -cr "/Applications/CTRL Companion.app"` in Terminal, then open it again. Checksums are in `SHA256SUMS.txt`.'
             echo 'CTRL_NOTES_END'
           } >> "$GITHUB_ENV"
 
