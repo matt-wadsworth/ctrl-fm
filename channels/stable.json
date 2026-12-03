@@ -13,6 +13,157 @@
     }
   },
   "platforms": {
+    "mac": {
+      "gameBuilds": [
+        "27.1.1"
+      ],
+      "bundles": [
+        {
+          "name": "ui-backgrounds_assets_.bundle",
+          "original": [
+            "e7226b92b82f01ab80ea4a0979317c0d025493627529fef488481c50393c3e76"
+          ],
+          "patched": "0f634f17aef50478341dff40d5b6de2610e6f8d94913057c881308d6275f1a45",
+          "size": 174221836,
+          "url": "https://github.com/matt-wadsworth/ctrl-fm/releases/download/files-1.1.0/mac-ui-backgrounds_assets_.bundle"
+        },
+        {
+          "name": "ui-backgrounds_assets_common.bundle",
+          "original": [
+            "404049de17a2f67023bc32f232a7e7269b26612b23a3428caa4b1352e1178839"
+          ],
+          "patched": "4968272396c5918a102925b04bb2dae75e9f95a36a7d71d2488c21e2a242f00f",
+          "size": 122170698,
+          "url": "https://github.com/matt-wadsworth/ctrl-fm/releases/download/files-1.1.0/mac-ui-backgrounds_assets_common.bundle"
+        },
+        {
+          "name": "ui-icons_assets_common.bundle",
+          "original": [
+            "c1eab729003bc71963aa2abee9d6f415f2499588e36f241c581d25241c806bd6"
+          ],
+          "patched": "84594b062df5dd63876545c07ef16e2b30d8285ba15ec4eab85aec7c2218305d",
+          "size": 1255847,
+          "url": "https://github.com/matt-wadsworth/ctrl-fm/releases/download/files-1.1.0/mac-ui-icons_assets_common.bundle"
+        },
+        {
+          "name": "ui-iconspriteatlases_assets_1x.bundle",
+          "original": [
+            "5d8777a7fd8100b6dc04e820fc285a288a9563ddbe16968f11b64c0537f64ce7"
+          ],
+          "patched": "01a987f824a8e7f4d64bed13b627834c5e96238415bc2a6438af3c07b79d8f06",
+          "size": 4704748,
+          "url": "https://github.com/matt-wadsworth/ctrl-fm/releases/download/files-1.1.0/mac-ui-iconspriteatlases_assets_1x.bundle"
+        },
+        {
+          "name": "ui-iconspriteatlases_assets_2x.bundle",
+          "original": [
+            "e2a095c23774fa3ebf7b6668d1be5d8b1d1a07389637ab8255c2bc2e1e117244"
+          ],
+          "patched": "181bcda8a8f8296de9a867e0c4ffc4a429ad2bc90c694a5083717c33e3a719da",
+          "size": 10701625,
+          "url": "https://github.com/matt-wadsworth/ctrl-fm/releases/download/files-1.1.0/mac-ui-iconspriteatlases_assets_2x.bundle"
+        },
+        {
+          "name": "ui-iconspriteatlases_assets_3x.bundle",
+          "original": [
+            "4ad104654af98964d74bb588e4265d1e5469b1b579a848423cd70059977a1db5"
+          ],
+          "patched": "40f427c996ab9b159b36832e9cd6cc814f3b1ed2f064673b1b3ff82cc72bcdc3",
+          "size": 16130695,
+          "url": "https://github.com/matt-wadsworth/ctrl-fm/releases/download/files-1.1.0/mac-ui-iconspriteatlases_assets_3x.bundle"
+        },
+        {
+          "name": "ui-iconspriteatlases_assets_4x.bundle",
+          "original": [
+            "75f79018d6dfe303910fdc0099238cd6f0c312965801a050382ceb49b7805ba8"
+          ],
+          "patched": "a2fe91645746c76d2da0a165f4607dd75e59c822f8546dd68d0043c094fce95d",
+          "size": 21518959,
+          "url": "https://github.com/matt-wadsworth/ctrl-fm/releases/download/files-1.1.0/mac-ui-iconspriteatlases_assets_4x.bundle"
+        },
+        {
+          "name": "ui-mainmenu-assets_assets_all.bundle",
+          "original": [
+            "0e155a8c6d1545983a4c344f80bb3191b5e42bb024f74115af09c0d6b27f47d9"
+          ],
+          "patched": "bf81c4b658b6b9bc91adc214ea581e6b212651377196f5d66f32aa5fb50296bb",
+          "size": 4193139,
+          "url": "https://github.com/matt-wadsworth/ctrl-fm/releases/download/files-1.1.0/mac-ui-mainmenu-assets_assets_all.bundle"
+        },
+        {
+          "name": "ui-tablefactories_assets_all.bundle",
+          "original": [
+            "c16fc4eda2da798debf306e11ae41c8d1f0c189191ef30f334db57565a92016b"
+          ],
+          "patched": "a117e38a570abc9136ae43ee03cc1699fe77d02bbe54a0548d2154ba0245454a",
+          "size": 189557,
+          "url": "https://github.com/matt-wadsworth/ctrl-fm/releases/download/files-1.1.0/mac-ui-tablefactories_assets_all.bundle"
+        },
+        {
+          "name": "ui-tableviews_assets_all.bundle",
+          "original": [
+            "b71dff997fcf377dbd3bacc89e11b185784566de5db6ee62371a59cd5d682c06"
+          ],
+          "patched": "a88a896a1c774cc5fbb7cb2fac6d2995b9819454d3674d8f9cc23add561da9db",
+          "size": 365763,
+          "url": "https://github.com/matt-wadsworth/ctrl-fm/releases/download/files-1.1.0/mac-ui-tableviews_assets_all.bundle"
+        },
+        {
+          "name": "ui-textures_assets_all.bundle",
+          "original": [
+            "56bbbaf48b47a030cb676671136a31ce38d206b7fc98e6b001db55d8c1882730"
+          ],
+          "patched": "801ac2f87406515776e5e89185bfa4be2331a7417b143fec90827df94cc84468",
+          "size": 12788798,
+          "url": "https://github.com/matt-wadsworth/ctrl-fm/releases/download/files-1.1.0/mac-ui-textures_assets_all.bundle"
+        },
+        {
+          "name": "ui-tileslayouts_assets_all.bundle",
+          "original": [
+            "188bc6aee94579b199cf42d09fc464c7747021f2636d85d26ecc86e591da5294"
+          ],
+          "patched": "390ab2d3451077581da4f8f15f22366c61dc278bdb48993a81d059a533f1ccb9",
+          "size": 949362,
+          "url": "https://github.com/matt-wadsworth/ctrl-fm/releases/download/files-1.1.0/mac-ui-tileslayouts_assets_all.bundle"
+        },
+        {
+          "name": "ui-visualfunctions_assets_all.bundle",
+          "original": [
+            "3f7aef51e58ab2b2b7c71e7d90b25f31528582d2306039f9f3f22fbeda178907"
+          ],
+          "patched": "9e8b1e29906a04dc512db04dd73cbf50cf001aaab08bbcb40a99464674ecfc13",
+          "size": 699496,
+          "url": "https://github.com/matt-wadsworth/ctrl-fm/releases/download/files-1.1.0/mac-ui-visualfunctions_assets_all.bundle"
+        },
+        {
+          "name": "ui-visualtreeassets_assets_gameworldvisualtreeassetpreload.bundle",
+          "original": [
+            "5774d009a21e7fc9275a82e44b88ad34ef3ca3b36cfef30dc03aae69bbc81f40"
+          ],
+          "patched": "05890894a10faf0b817cf028a275ec407548cbfdd03c2320adeeaba74a82d0e5",
+          "size": 9681876,
+          "url": "https://github.com/matt-wadsworth/ctrl-fm/releases/download/files-1.1.0/mac-ui-visualtreeassets_assets_gameworldvisualtreeassetpreload.bundle"
+        },
+        {
+          "name": "ui-visualtreeassets_assets_globalvisualtreeassetpreload.bundle",
+          "original": [
+            "3c3da289706c408b1fa5ca967895cfc61e565d50a76bb49d1d89c982ea93d5e5"
+          ],
+          "patched": "d0a1da807e292108a1885b16d064c1cbd7b38db1085552c70e947c64126be9d6",
+          "size": 3848824,
+          "url": "https://github.com/matt-wadsworth/ctrl-fm/releases/download/files-1.1.0/mac-ui-visualtreeassets_assets_globalvisualtreeassetpreload.bundle"
+        },
+        {
+          "name": "ui-visualtreeassets_assets_matchvisualtreeassetpreload.bundle",
+          "original": [
+            "bfa7f49bd49f83f5d4ba46daa6676f8f0106b10d10814549cba6085a059dc251"
+          ],
+          "patched": "8ccd87f75e5359383aaa91d768e4dc4f4c88b1918f6be821b430f620fd58cae1",
+          "size": 552119,
+          "url": "https://github.com/matt-wadsworth/ctrl-fm/releases/download/files-1.1.0/mac-ui-visualtreeassets_assets_matchvisualtreeassetpreload.bundle"
+        }
+      ]
+    },
     "win": {
       "gameBuilds": [
         "27.1.1"
@@ -170,20 +321,9 @@
       "version": "1.0.0",
       "patched": {
         "mac": {
-          "ui-backgrounds_assets_.bundle": "0f634f17aef50478341dff40d5b6de2610e6f8d94913057c881308d6275f1a45",
-          "ui-backgrounds_assets_common.bundle": "4968272396c5918a102925b04bb2dae75e9f95a36a7d71d2488c21e2a242f00f",
-          "ui-icons_assets_common.bundle": "84594b062df5dd63876545c07ef16e2b30d8285ba15ec4eab85aec7c2218305d",
-          "ui-iconspriteatlases_assets_1x.bundle": "01a987f824a8e7f4d64bed13b627834c5e96238415bc2a6438af3c07b79d8f06",
-          "ui-iconspriteatlases_assets_2x.bundle": "181bcda8a8f8296de9a867e0c4ffc4a429ad2bc90c694a5083717c33e3a719da",
-          "ui-iconspriteatlases_assets_3x.bundle": "40f427c996ab9b159b36832e9cd6cc814f3b1ed2f064673b1b3ff82cc72bcdc3",
-          "ui-iconspriteatlases_assets_4x.bundle": "a2fe91645746c76d2da0a165f4607dd75e59c822f8546dd68d0043c094fce95d",
-          "ui-mainmenu-assets_assets_all.bundle": "bf81c4b658b6b9bc91adc214ea581e6b212651377196f5d66f32aa5fb50296bb",
-          "ui-textures_assets_all.bundle": "801ac2f87406515776e5e89185bfa4be2331a7417b143fec90827df94cc84468",
-          "ui-tileslayouts_assets_all.bundle": "390ab2d3451077581da4f8f15f22366c61dc278bdb48993a81d059a533f1ccb9",
           "ui-visualfunctions_assets_all.bundle": "5bce9ac95064ab5c8d6d66c0aaf3cfcb0c0d8801bc8d9d85646e978306393ddb",
           "ui-visualtreeassets_assets_gameworldvisualtreeassetpreload.bundle": "f6bb4eb137faf881bc7ad6d6b9363f71cabbbb65091cd6369be2dbaad3cfc4f1",
-          "ui-visualtreeassets_assets_globalvisualtreeassetpreload.bundle": "1625ebf794b3274938ce2931259d5d8c3529367d5488f57108a041383438cb44",
-          "ui-visualtreeassets_assets_matchvisualtreeassetpreload.bundle": "8ccd87f75e5359383aaa91d768e4dc4f4c88b1918f6be821b430f620fd58cae1"
+          "ui-visualtreeassets_assets_globalvisualtreeassetpreload.bundle": "1625ebf794b3274938ce2931259d5d8c3529367d5488f57108a041383438cb44"
         },
         "win": {
           "ui-visualfunctions_assets_all.bundle": "934578e1689843069c69d88337e20a110ecaf2bc7e880f2d4ff858ff9d32e5d5",

@@ -4,6 +4,10 @@ Notable changes to CTRL 27 are recorded here. The format follows [Keep a Changel
 
 ## [Unreleased]
 
+### Changed
+
+- Holiday Options - Removed the background fill from option rows.
+
 ## 1.1.0 - 28 November 2026
 
 ### Added
