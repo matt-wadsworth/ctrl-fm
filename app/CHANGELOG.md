@@ -9,6 +9,8 @@ fails when the version being tagged has no entry here.
 
 ## [Unreleased]
 
+## [0.2.0] - 3 December 2026
+
 ### Added
 
 - The app is now available in Spanish, French, German, Italian, Portuguese and Turkish, the same languages as the website. It follows your system language, and you can change it in Settings.
@@ -29,5 +31,6 @@ First release.
 - Changelog tab showing what is new in each skin release.
 - The app keeps itself up to date.
 
-[Unreleased]: https://github.com/matt-wadsworth/ctrl-fm/compare/app-v0.1.0...HEAD
+[Unreleased]: https://github.com/matt-wadsworth/ctrl-fm/compare/app-v0.2.0...HEAD
+[0.2.0]: https://github.com/matt-wadsworth/ctrl-fm/compare/app-v0.1.0...app-v0.2.0
 [0.1.0]: https://github.com/matt-wadsworth/ctrl-fm/releases/tag/app-v0.1.0
