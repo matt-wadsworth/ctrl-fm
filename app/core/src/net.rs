@@ -1,8 +1,8 @@
 //! Reading manifests and downloading release assets.
 //!
-//! The only hosts the app talks to are the ones named in the signed manifest
-//! and the manifest URL itself, which are all GitHub. Nothing about the user
-//! is sent. A source that is not an `http(s)` URL is read as a local file,
+//! The only hosts the app talks to are the manifest address (the project's
+//! own domain, with GitHub as the fallback) and the hosts named in the signed
+//! manifest, which are GitHub. Nothing about the user is sent. A source that is not an `http(s)` URL is read as a local file,
 //! which is how the tests and the command line tool exercise the engine.
 
 use std::fs::{self, File};

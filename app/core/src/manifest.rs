@@ -245,8 +245,31 @@ pub fn verify(manifest_bytes: &[u8], signature: &str, keys: &[VerifyingKey]) -> 
 }
 
 /// Fetches a manifest and its `.sig` neighbour, then verifies them. `source`
-/// is an HTTPS URL or, for testing, a local path.
+/// is an HTTPS URL or, for testing, a local path. The built-in address falls
+/// back to its GitHub copy, so one host being down does not block updates.
 pub fn fetch(source: &str, keys: &[VerifyingKey]) -> Result<(Manifest, Vec<u8>, String)> {
+    if source == crate::DEFAULT_MANIFEST_URL {
+        fetch_first(&[source, crate::FALLBACK_MANIFEST_URL], keys)
+    } else {
+        fetch_one(source, keys)
+    }
+}
+
+/// Tries each source in turn and returns the first that passes verification.
+/// A source that is unreachable, or serves something the trusted keys did not
+/// sign, is skipped. The last error is returned when none pass.
+pub fn fetch_first(sources: &[&str], keys: &[VerifyingKey]) -> Result<(Manifest, Vec<u8>, String)> {
+    let mut last = Error::Manifest("no manifest source was given".into());
+    for source in sources {
+        match fetch_one(source, keys) {
+            Ok(fetched) => return Ok(fetched),
+            Err(error) => last = error,
+        }
+    }
+    Err(last)
+}
+
+fn fetch_one(source: &str, keys: &[VerifyingKey]) -> Result<(Manifest, Vec<u8>, String)> {
     let bytes = net::read(source)?;
     let signature = String::from_utf8(net::read(&format!("{source}.sig"))?)
         .map_err(|_| Error::Signature("signature is not text".into()))?;

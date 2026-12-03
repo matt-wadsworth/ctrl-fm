@@ -20,7 +20,7 @@ When a new release is out, the app shows **Update**. It downloads only the files
 - Backs up each original bundle first. **Settings > Restore original bundles** puts them back.
 - Downloads to a staging folder and verifies every file before anything in the game folder changes.
 - Notices when a game update has replaced the patched bundles, and waits for a matching CTRL 27 release.
-- Connects only to GitHub, to read the release list and download files. It sends no data about you.
+- Connects only to `ctrl.mw90.xyz` and GitHub, to read the release list and download files. It sends no data about you.
 
 ### First run
 

@@ -695,6 +695,33 @@ fn signed_manifest_round_trips_through_files() {
 }
 
 #[test]
+fn manifest_fetch_falls_back_to_the_next_source() {
+    let fx = Fixture::new();
+    let manifest = fx.release("1.1.0");
+    let (private, public) = manifest::generate_keypair();
+    let key = manifest::parse_private_key(&private).unwrap();
+    let keys = [manifest::parse_public_key(&public).unwrap()];
+    let bytes = manifest.to_json();
+    let signature = manifest::sign(&bytes, &key);
+
+    // A host that answers with something else, such as a parked page.
+    let wrong = fx.root.join("wrong").join("stable.json");
+    util::write_atomic(&wrong, b"<html>not a manifest</html>").unwrap();
+    util::write_atomic(&util::with_suffix(&wrong, ".sig"), signature.as_bytes()).unwrap();
+    let good = fx.root.join("good").join("stable.json");
+    util::write_atomic(&good, &bytes).unwrap();
+    util::write_atomic(&util::with_suffix(&good, ".sig"), signature.as_bytes()).unwrap();
+
+    let missing = fx.root.join("missing").join("stable.json").to_string_lossy().into_owned();
+    let wrong = wrong.to_string_lossy().into_owned();
+    let good = good.to_string_lossy().into_owned();
+
+    let (fetched, _, _) = manifest::fetch_first(&[&missing, &wrong, &good], &keys).unwrap();
+    assert_eq!(fetched, manifest);
+    assert!(manifest::fetch_first(&[&missing, &wrong], &keys).is_err());
+}
+
+#[test]
 fn user_folder_picker_forgives_picking_the_skins_folder() {
     let fx = Fixture::new();
     let ctx = fx.ctx(&Silent);
