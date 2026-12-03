@@ -1,0 +1,29 @@
+# CTRL Companion changelog
+
+Notable changes to the app. The skin has its own changelog in the
+[repository root](../CHANGELOG.md). The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+The entry for a version becomes its release notes, so the release workflow
+fails when the version being tagged has no entry here.
+
+## [Unreleased]
+
+## [0.1.0] - 3 December 2026
+
+First release.
+
+### Added
+
+- Install, update and repair CTRL 27 in one click. The app finds Football Manager 27 and your user data folder for you.
+- Updates download only the files that changed since the version you have.
+- An existing manual install of CTRL 27 is recognised and can be updated from the app.
+- The original game files are backed up before anything is replaced, and can be restored or the skin uninstalled at any time.
+- Every download is checked against a signed release list before it is installed.
+- A warning when Football Manager has updated to a version the skin does not support yet.
+- Extras tab: set up a trophy pack for the skin from a ZIP or an existing folder, with undo.
+- Changelog tab showing what is new in each skin release.
+- The app keeps itself up to date.
+
+[Unreleased]: https://github.com/matt-wadsworth/ctrl-fm/compare/app-v0.1.0...HEAD
+[0.1.0]: https://github.com/matt-wadsworth/ctrl-fm/releases/tag/app-v0.1.0

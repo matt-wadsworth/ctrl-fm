@@ -37,3 +37,8 @@ Signing keys live in `~/.ctrl-fm/keys/` and must never be committed.
 ## Releasing
 
 See [docs/RELEASE.md](docs/RELEASE.md). Do not edit files in `channels/` by hand: a manifest that does not match its signature is refused by the app.
+
+## App changelog
+
+- Record every user-facing app change under Unreleased in `app/CHANGELOG.md`, in the same commit as the change. The root `CHANGELOG.md` is the skin's and is written by the publish script.
+- To release the app, move Unreleased into a new version heading, bump the version, then tag `app-v<version>`. The release workflow uses that entry as the release notes and fails without one.
