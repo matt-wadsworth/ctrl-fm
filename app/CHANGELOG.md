@@ -9,6 +9,10 @@ fails when the version being tagged has no entry here.
 
 ## [Unreleased]
 
+### Changed
+
+- A new app icon: the yellow bolt on a dark blue rounded tile. On the Mac it is sized to match other apps in the Dock.
+
 ## [0.2.0] - 3 December 2026
 
 ### Added

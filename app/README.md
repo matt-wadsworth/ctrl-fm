@@ -90,8 +90,15 @@ The engine writes its errors in English. `src/i18n/index.tsx` matches the ones i
 The source layers (`bg.png`, `players.png`, `logo.png`) are not kept in this repo. Put them in `../assets`, which git ignores, or set `CTRL_ART_SOURCE` to their folder. After changing them:
 
 ```sh
-pnpm art                                  # writes src/assets/home/*.webp and src-tauri/app-icon.png
-pnpm tauri icon src-tauri/app-icon.png    # regenerates the app icons
+pnpm art    # writes src/assets/home/*.webp
+```
+
+## App icons
+
+The icons in `src-tauri/icons` are built from two SVGs: `src-tauri/icon-macos.svg` for the Mac (`icon.icns`, on Apple's icon grid with margin and shadow) and `src-tauri/icon-windows.svg` for everything else. After changing either:
+
+```sh
+pnpm icons
 ```
 
 ## Tests

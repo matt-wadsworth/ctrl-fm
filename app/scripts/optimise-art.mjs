@@ -9,7 +9,6 @@
 // The players keep their full 2880 pixel width at high quality, which covers
 // a 2x display with room to spare. The plate is a blurred gradient with no
 // detail to lose, so it is stored at 1920 wide. The logo is stored lossless.
-// It also writes the square source the app icon set is generated from.
 
 import { mkdirSync, statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -41,11 +40,3 @@ for (const layer of layers) {
   );
 }
 console.log(`Total ${(total / 1024).toFixed(0)} KB (target: under 1024 KB)`);
-
-// App icon source: the logo centred on a transparent 1024 square.
-const icon = join(appRoot, "src-tauri", "app-icon.png");
-await sharp(join(source, "logo.png"))
-  .resize(1024, 1024, { fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 }, kernel: "lanczos3" })
-  .png()
-  .toFile(icon);
-console.log(`Wrote ${icon}. Run: pnpm tauri icon src-tauri/app-icon.png`);
