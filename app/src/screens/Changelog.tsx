@@ -1,28 +1,30 @@
 import { Badge, Button, Card } from "../components/ui";
+import { useI18n } from "../i18n";
 import { formatDate } from "../lib/format";
 import type { Snapshot } from "../lib/types";
 
 /** Release notes for each version, read from the signed manifest. */
 export function Changelog({ snapshot, onOpenLink }: { snapshot: Snapshot | null; onOpenLink: (url: string) => void }) {
+  const { t, lang, engine } = useI18n();
   const entries = snapshot?.changelog ?? [];
 
   return (
     <div className="scroll-area min-h-0 flex-1 px-10 py-8">
       <div className="mx-auto max-w-[720px]">
         <div className="flex items-center justify-between gap-4">
-          <h1 className="title">Changelog</h1>
+          <h1 className="title">{t.changelog.title}</h1>
           {snapshot?.notesUrl && (
             <Button variant="ghost" size="sm" onClick={() => onOpenLink(snapshot.notesUrl!)}>
-              Open the release on GitHub
+              {t.changelog.openOnGitHub}
             </Button>
           )}
         </div>
 
         {entries.length === 0 ? (
           <Card className="mt-6">
-            <p className="font-semibold text-text">No release notes yet</p>
+            <p className="font-semibold text-text">{t.changelog.emptyTitle}</p>
             <p className="mt-1 text-text-soft">
-              {snapshot?.manifestError ?? "Release notes appear here once the app has loaded the latest release information."}
+              {snapshot?.manifestError ? engine(snapshot.manifestError) : t.changelog.emptyBody}
             </p>
           </Card>
         ) : (
@@ -34,10 +36,10 @@ export function Changelog({ snapshot, onOpenLink }: { snapshot: Snapshot | null;
                 <Card key={entry.version}>
                   <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                     <h2 className="text-[17px] font-semibold text-text">{entry.version}</h2>
-                    <p className="text-[13px] text-text-faint">{formatDate(entry.date)}</p>
+                    <p className="text-[13px] text-text-faint">{formatDate(entry.date, lang)}</p>
                     <span className="flex-1" />
-                    {installed && <Badge className="bg-positive/15 text-positive">Installed</Badge>}
-                    {latest && !installed && <Badge className="bg-primary/15 text-primary">Latest</Badge>}
+                    {installed && <Badge className="bg-positive/15 text-positive">{t.changelog.installed}</Badge>}
+                    {latest && !installed && <Badge className="bg-primary/15 text-primary">{t.changelog.latest}</Badge>}
                   </div>
                   {entry.sections.map((section) => (
                     <div key={section.title} className="mt-4">

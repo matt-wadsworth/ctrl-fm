@@ -1,12 +1,13 @@
-import { Action, Button, Card, OpenButton, Row } from "../components/ui";
-import { formatBytes, plural, storeName } from "../lib/format";
+import { Action, Button, Card, OpenButton, Row, Select } from "../components/ui";
+import { localeCodes, locales, useI18n } from "../i18n";
+import { formatBytes } from "../lib/format";
 import type { AppUpdate, FolderKind, Snapshot } from "../lib/types";
 
 interface SettingsProps {
   snapshot: Snapshot | null;
   appUpdate: AppUpdate | null;
   checkingAppUpdate: boolean;
-  appUpdateNote: string | null;
+  appUpdateNote: "latest" | "failed" | null;
   onChangeGame: () => void;
   onChangeUser: () => void;
   onOpenFolder: (which: FolderKind) => void;
@@ -18,6 +19,7 @@ interface SettingsProps {
 }
 
 export function Settings(props: SettingsProps) {
+  const { t, lang, locale, setLocale } = useI18n();
   const { snapshot } = props;
   const hasCtrlFiles =
     !!snapshot && (snapshot.installedVersion !== null || snapshot.bundles.some((b) => b.status.kind === "installed" || b.status.kind === "olderCtrl"));
@@ -26,22 +28,22 @@ export function Settings(props: SettingsProps) {
   return (
     <div className="scroll-area min-h-0 flex-1 px-10 py-8">
       <div className="mx-auto max-w-[720px]">
-        <h1 className="title">Settings</h1>
+        <h1 className="title">{t.settings.title}</h1>
 
         <div className="mt-6 space-y-3">
           <Card>
-            <h2 className="card-title">Folders</h2>
+            <h2 className="card-title">{t.settings.folders}</h2>
             <Row
-              title="Game folder"
+              title={t.settings.gameFolder}
               detail={
                 snapshot?.game
-                  ? `${storeName(snapshot.game.store)}${snapshot.gameVersion ? `, version ${snapshot.gameVersion}` : ""}`
+                  ? t.settings.gameDetail(t.stores[snapshot.game.store], snapshot.gameVersion)
                   : undefined
               }
-              value={snapshot?.game?.root ?? "Not found"}
+              value={snapshot?.game?.root ?? t.common.notFound}
               actions={
                 <>
-                  {snapshot?.game && <OpenButton label="Open the game folder" onClick={() => props.onOpenFolder("game")} />}
+                  {snapshot?.game && <OpenButton label={t.settings.openGameFolder} onClick={() => props.onOpenFolder("game")} />}
                   <Button size="sm" onClick={props.onChangeGame}>
                     Change
                   </Button>
@@ -49,12 +51,12 @@ export function Settings(props: SettingsProps) {
               }
             />
             <Row
-              title="User folder"
-              detail="CTRL 27 goes in its skins folder"
-              value={snapshot?.userDir ?? "Not found"}
+              title={t.settings.userFolder}
+              detail={t.settings.userDetail}
+              value={snapshot?.userDir ?? t.common.notFound}
               actions={
                 <>
-                  {snapshot?.userDir && <OpenButton label="Open the user folder" onClick={() => props.onOpenFolder("user")} />}
+                  {snapshot?.userDir && <OpenButton label={t.settings.openUserFolder} onClick={() => props.onOpenFolder("user")} />}
                   <Button size="sm" onClick={props.onChangeUser}>
                     Change
                   </Button>
@@ -64,82 +66,97 @@ export function Settings(props: SettingsProps) {
           </Card>
 
           <Card>
-            <h2 className="card-title">Backups</h2>
+            <h2 className="card-title">{t.settings.backups}</h2>
             <Row
-              title="Original bundles"
+              title={t.settings.originalBundles}
               detail={
                 snapshot && snapshot.backup.files > 0
-                  ? `${plural(snapshot.backup.files, "file")}, ${formatBytes(snapshot.backup.bytes)}`
-                  : "Nothing backed up yet"
+                  ? t.settings.backupSize(snapshot.backup.files, formatBytes(snapshot.backup.bytes, lang))
+                  : t.settings.nothingBackedUp
               }
               value={snapshot?.backup.path ?? ""}
-              actions={<OpenButton label="Open the backup folder" onClick={() => props.onOpenFolder("backups")} />}
+              actions={<OpenButton label={t.settings.openBackupFolder} onClick={() => props.onOpenFolder("backups")} />}
             />
             <Action
-              title="Restore original bundles"
-              body="Puts the game's own bundles back and keeps the skin folder. A file the game has already replaced is left alone."
+              title={t.settings.restoreTitle}
+              body={t.settings.restoreBody}
               button={
                 <Button size="sm" disabled={!hasCtrlFiles || busyGame} onClick={props.onRestore}>
-                  Restore
+                  {t.settings.restore}
                 </Button>
               }
             />
             {snapshot?.game?.steamAppId && (
               <Action
-                title="Verify game files with Steam"
-                body="Steam replaces any game file that is missing or changed, CTRL 27 bundles included. Use it when the game will not load or files are reported as changed."
+                title={t.settings.verifyTitle}
+                body={t.settings.verifyBody}
                 button={
                   <Button size="sm" disabled={busyGame} onClick={props.onVerify}>
-                    Verify
+                    {t.settings.verify}
                   </Button>
                 }
               />
             )}
             <Action
-              title="Uninstall CTRL 27"
-              body="Restores the original bundles and removes the skin files this app installed. Nothing else is removed."
+              title={t.settings.uninstallTitle}
+              body={t.settings.uninstallBody}
               button={
                 <Button size="sm" variant="danger" disabled={!hasCtrlFiles || busyGame} onClick={props.onUninstall}>
-                  Uninstall
+                  {t.settings.uninstall}
                 </Button>
               }
             />
-            {busyGame && <p className="mt-3 text-[13px] text-warning">Close Football Manager 27 to restore or uninstall.</p>}
+            {busyGame && <p className="mt-3 text-[13px] text-warning">{t.settings.closeGame}</p>}
           </Card>
 
           <Card>
-            <h2 className="card-title">App</h2>
+            <h2 className="card-title">{t.settings.app}</h2>
             <Action
-              title={`CTRL Companion ${snapshot?.appVersion ?? ""}`}
+              title={t.settings.appTitle(snapshot?.appVersion ?? "")}
               body={
                 props.appUpdate
-                  ? `Version ${props.appUpdate.version} is available.`
-                  : (props.appUpdateNote ?? "The app checks for a new version each time it opens. Nothing installs without you pressing a button.")
+                  ? t.settings.appAvailable(props.appUpdate.version)
+                  : props.appUpdateNote === "latest"
+                    ? t.settings.latestVersion
+                    : props.appUpdateNote === "failed"
+                      ? t.settings.checkFailed
+                      : t.settings.appChecks
               }
               button={
                 props.appUpdate ? (
                   <Button size="sm" variant="primary" onClick={props.onAppUpdate}>
-                    Update the app
+                    {t.common.updateTheApp}
                   </Button>
                 ) : (
                   <Button size="sm" disabled={props.checkingAppUpdate} onClick={props.onCheckAppUpdate}>
-                    {props.checkingAppUpdate ? "Checking" : "Check for updates"}
+                    {props.checkingAppUpdate ? t.settings.checking : t.settings.checkForUpdates}
                   </Button>
                 )
               }
             />
             <Action
-              title="Logs"
-              body="A plain text record of what the app did. Attach it when you report a problem. It holds file paths and nothing else about you."
+              title={t.settings.language}
+              body={t.settings.languageBody}
+              button={
+                <Select
+                  label={t.settings.language}
+                  value={locale}
+                  onChange={setLocale}
+                  options={localeCodes.map((code) => ({ value: code, label: locales[code].name, lang: locales[code].lang }))}
+                />
+              }
+            />
+            <Action
+              title={t.settings.logs}
+              body={t.settings.logsBody}
               button={
                 <Button size="sm" onClick={() => props.onOpenFolder("logs")}>
-                  Open log folder
+                  {t.settings.openLogFolder}
                 </Button>
               }
             />
             <p className="mt-4 border-t border-line pt-3 text-[12px] text-text-faint">
-              CTRL Companion only connects to GitHub, to read the release list and download files. It sends no data about you. Fonts: Big
-              Shoulders and Geist, under the SIL Open Font License.
+              {t.settings.privacy}
             </p>
           </Card>
         </div>

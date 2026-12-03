@@ -2,7 +2,8 @@ import type { ReactNode } from "react";
 import plate from "../assets/home/plate.webp";
 import players from "../assets/home/players.webp";
 import { Button, CheckIcon, Notice, Spinner } from "../components/ui";
-import { formatBytes, formatDate, plural, storeName } from "../lib/format";
+import { useI18n, type Strings } from "../i18n";
+import { formatBytes, formatDate } from "../lib/format";
 import type { AppUpdate, EngineError, Snapshot } from "../lib/types";
 
 const MANUAL_STEPS = "https://github.com/matt-wadsworth/ctrl-fm#manual-install";
@@ -22,6 +23,8 @@ interface HomeProps {
   onOpenLink: (url: string) => void;
   onVerify: () => void;
   onDismissError: () => void;
+  /** Shows an engine message in the app's language. */
+  engine: (message: string) => string;
 }
 
 interface View {
@@ -32,118 +35,125 @@ interface View {
   primary: { label: string; onClick: () => void; disabled?: boolean; done?: boolean } | null;
 }
 
-function describe(snapshot: Snapshot, props: HomeProps): View {
+function describe(snapshot: Snapshot, props: HomeProps, t: Strings, lang: string): View {
+  const h = t.home;
   const latest = snapshot.latestVersion ?? "";
-  const size = formatBytes(snapshot.downloadBytes);
+  const size = formatBytes(snapshot.downloadBytes, lang);
   const blockedByGame = snapshot.gameRunning;
   const install = { onClick: props.onInstall, disabled: blockedByGame };
-  const builds = snapshot.gameBuilds.join(" or ");
-  const launcher = snapshot.game && snapshot.game.store !== "manual" ? storeName(snapshot.game.store) : "your game launcher";
+  const builds = t.common.or(snapshot.gameBuilds);
+  const gameVersion = snapshot.gameVersion ?? "";
+  const launcher = snapshot.game && snapshot.game.store !== "manual" ? t.stores[snapshot.game.store] : h.yourLauncher;
+  const checkAgain = { label: t.common.checkAgain, onClick: props.onRefresh };
 
   switch (snapshot.home) {
     case "notInstalled":
       return {
-        status: "Not installed",
+        status: h.notInstalled.status,
         tone: "neutral",
-        headline: `Install CTRL 27 ${latest}`,
-        body: `Downloads ${size}. Your original game bundles are backed up first, and one click restores them.`,
-        primary: { label: "Install", ...install },
+        headline: h.notInstalled.headline(latest),
+        body: h.notInstalled.body(size),
+        primary: { label: h.notInstalled.button, ...install },
       };
     case "updateAvailable":
       return {
-        status: "Update available",
+        status: h.updateAvailable.status,
         tone: "primary",
-        headline: `CTRL 27 ${latest} is ready`,
-        body: `Downloads ${size}. Only the files that changed are replaced.`,
-        primary: { label: `Update to ${latest}`, ...install },
+        headline: h.updateAvailable.headline(latest),
+        body: h.updateAvailable.body(size),
+        primary: { label: h.updateAvailable.button(latest), ...install },
       };
     case "repair":
       return {
-        status: "Needs repair",
+        status: h.repair.status,
         tone: "warning",
-        headline: "Some files have changed",
-        body: `${plural(
+        headline: h.repair.headline,
+        body: h.repair.body(
           snapshot.bundles.filter((b) => b.status.kind !== "installed").length + (snapshot.skin === "current" || snapshot.skin === "devCopy" ? 0 : 1),
-          "item",
-        )} no longer match CTRL 27 ${latest}. Repair downloads ${size} and puts them right.`,
-        primary: { label: "Repair", ...install },
+          latest,
+          size,
+        ),
+        primary: { label: h.repair.button, ...install },
       };
     case "upToDate":
       return {
-        status: "Up to date",
+        status: h.upToDate.status,
         tone: "positive",
-        headline: `CTRL 27 ${latest} is installed`,
-        body: "Open Football Manager 27, go to Preferences and choose CTRL 27 as your skin.",
-        primary: { label: "Up to date", onClick: () => {}, disabled: true, done: true },
+        headline: h.upToDate.headline(latest),
+        body: h.upToDate.body,
+        primary: { label: h.upToDate.button, onClick: () => {}, disabled: true, done: true },
       };
     case "gameUpdated":
       if (snapshot.missing.length > 0) {
         return {
-          status: "Game files missing",
+          status: h.missingFiles.status,
           tone: "warning",
-          headline: "Some game files are missing",
-          body: `${plural(snapshot.missing.length, "bundle")} could not be found in the game folder. ${snapshot.game?.steamAppId ? "Verify the game files with Steam" : `Verify or repair the game in ${launcher}`}, then check again.`,
-          primary: { label: "Check again", onClick: props.onRefresh },
+          headline: h.missingFiles.headline,
+          body: h.missingFiles.body(
+            snapshot.missing.length,
+            snapshot.game?.steamAppId ? h.missingFiles.fixSteam : h.missingFiles.fixLauncher(launcher),
+          ),
+          primary: checkAgain,
         };
       }
       if (snapshot.compatibility === "supported") {
         return {
-          status: "Game files changed",
+          status: h.filesChanged.status,
           tone: "warning",
-          headline: "Some game files do not match",
-          body: `Your game is on ${snapshot.gameVersion}, which CTRL 27 ${latest} supports, but ${plural(snapshot.blocked.length, "bundle")} ${snapshot.blocked.length === 1 ? "is" : "are"} not the game's original. Another mod may have changed ${snapshot.blocked.length === 1 ? "it" : "them"}. In ${launcher}, verify the game files, then check again.`,
-          primary: { label: "Check again", onClick: props.onRefresh },
+          headline: h.filesChanged.headline,
+          body: h.filesChanged.body(gameVersion, latest, snapshot.blocked.length, launcher),
+          primary: checkAgain,
         };
       }
       if (snapshot.compatibility === "newer" || snapshot.compatibility === "untested") {
         return {
-          status: "Waiting for a CTRL update",
+          status: h.waiting.status,
           tone: "warning",
-          headline: `Football Manager is now on ${snapshot.gameVersion}`,
-          body: `CTRL 27 ${latest} was built for ${builds}, and its bundles need a new release for ${snapshot.gameVersion}. The skin folder keeps working in the meantime, and this app will offer the update when it is published.`,
-          primary: { label: "Check again", onClick: props.onRefresh },
+          headline: h.waiting.headline(gameVersion),
+          body: h.waiting.body(latest, builds, gameVersion),
+          primary: checkAgain,
         };
       }
       return {
-        status: "Waiting for a CTRL update",
+        status: h.waiting.status,
         tone: "warning",
-        headline: "The game has updated",
-        body: "CTRL 27 bundles need a new release for this game build. The skin folder keeps working in the meantime, and this app will offer the update when it is published.",
-        primary: { label: "Check again", onClick: props.onRefresh },
+        headline: h.waiting.headlineUnknown,
+        body: h.waiting.bodyUnknown,
+        primary: checkAgain,
       };
     case "gameTooOld":
       return {
-        status: "Game update needed",
+        status: h.gameTooOld.status,
         tone: "warning",
-        headline: `Update Football Manager to ${builds}`,
-        body: `Your game is on ${snapshot.gameVersion}. CTRL 27 ${latest} needs ${builds} and does not work on older versions, so it cannot be installed yet. Update the game in ${launcher}, then check again.`,
-        primary: { label: "Check again", onClick: props.onRefresh },
+        headline: h.gameTooOld.headline(builds),
+        body: h.gameTooOld.body(gameVersion, latest, builds, launcher),
+        primary: checkAgain,
       };
     case "noManifest":
       return {
-        status: "Offline",
+        status: h.noManifest.status,
         tone: "neutral",
-        headline: "Release information is unavailable",
-        body: snapshot.manifestError ?? "Check your connection and try again.",
-        primary: { label: "Try again", onClick: props.onRefresh },
+        headline: h.noManifest.headline,
+        body: snapshot.manifestError ? props.engine(snapshot.manifestError) : h.noManifest.body,
+        primary: { label: t.common.tryAgain, onClick: props.onRefresh },
       };
     case "appUpdateRequired":
       return {
-        status: "App update needed",
+        status: h.appUpdateRequired.status,
         tone: "primary",
-        headline: "Update CTRL Companion first",
-        body: `CTRL 27 ${latest} needs CTRL Companion ${snapshot.minApp ?? ""} or newer. You have ${snapshot.appVersion}.`,
+        headline: h.appUpdateRequired.headline,
+        body: h.appUpdateRequired.body(latest, snapshot.minApp ?? "", snapshot.appVersion),
         primary: props.appUpdate
-          ? { label: `Update the app to ${props.appUpdate.version}`, onClick: props.onAppUpdate }
-          : { label: "Check again", onClick: props.onRefresh },
+          ? { label: h.appUpdateRequired.button(props.appUpdate.version), onClick: props.onAppUpdate }
+          : checkAgain,
       };
     case "platformNotReleased":
       return {
-        status: "Not available yet",
+        status: h.platformNotReleased.status,
         tone: "neutral",
-        headline: `No ${snapshot.platform === "mac" ? "macOS" : "Windows"} bundles yet`,
-        body: `CTRL 27 ${latest} has not been published for this platform. Check again after the next release.`,
-        primary: { label: "Check again", onClick: props.onRefresh },
+        headline: snapshot.platform === "mac" ? h.platformNotReleased.headlineMac : h.platformNotReleased.headlineWin,
+        body: h.platformNotReleased.body(latest),
+        primary: checkAgain,
       };
     case "needsFolders":
       return { status: "", tone: "neutral", headline: "", body: null, primary: null };
@@ -158,8 +168,9 @@ const toneClass: Record<View["tone"], string> = {
 };
 
 export function Home(props: HomeProps) {
+  const { t, lang } = useI18n();
   const { snapshot, loading, error } = props;
-  const view = snapshot ? describe(snapshot, props) : null;
+  const view = snapshot ? describe(snapshot, props, t, lang) : null;
   // Offered where the fix is clean game files, and only when Steam owns the folder.
   const filesChanged = snapshot?.home === "gameUpdated" && (snapshot.missing.length > 0 || snapshot.compatibility === "supported");
   const canVerify = !!snapshot?.game?.steamAppId && !snapshot.gameRunning;
@@ -194,7 +205,7 @@ export function Home(props: HomeProps) {
           {!view ? (
             <div className="mt-6 flex items-center gap-3 text-text-soft" role="status">
               <Spinner />
-              <span>Checking your game files</span>
+              <span>{t.home.checking}</span>
             </div>
           ) : (
             <div className="mt-5 [animation:rise_220ms_ease-out]" key={snapshot?.home}>
@@ -219,17 +230,17 @@ export function Home(props: HomeProps) {
                 )}
                 {snapshot && snapshot.changelog.length > 0 && (
                   <Button variant="secondary" onClick={props.onChangelog}>
-                    View changelog
+                    {t.home.viewChangelog}
                   </Button>
                 )}
                 {filesChanged && canVerify && (
                   <Button variant="secondary" onClick={props.onVerify}>
-                    Verify game files
+                    {t.common.verifyGameFiles}
                   </Button>
                 )}
                 {canForce && (
                   <Button variant="ghost" onClick={props.onInstallAnyway}>
-                    Install anyway
+                    {t.home.installAnyway}
                   </Button>
                 )}
               </div>
@@ -240,83 +251,83 @@ export function Home(props: HomeProps) {
             {error && (
               <Notice
                 tone="error"
-                title="That did not work"
+                title={t.home.failed}
                 actions={
                   <>
                     {error.code === "notWritable" && snapshot?.platform === "win" && !snapshot.game?.protected && (
                       <Button size="sm" variant="primary" onClick={props.onRelaunchElevated}>
-                        Restart as administrator
+                        {t.home.restartAsAdmin}
                       </Button>
                     )}
                     {error.code === "notWritable" && snapshot?.game?.protected && (
                       <Button size="sm" onClick={() => props.onOpenLink(MANUAL_STEPS)}>
-                        Open the manual steps
+                        {t.common.openManualSteps}
                       </Button>
                     )}
                     {error.code === "missingGameFiles" && canVerify && (
                       <Button size="sm" variant="primary" onClick={props.onVerify}>
-                        Verify game files
+                        {t.common.verifyGameFiles}
                       </Button>
                     )}
                     {error.code === "missingGameFiles" && !canVerify && (
                       <Button size="sm" onClick={() => props.onOpenLink(VERIFY_FILES)}>
-                        How to verify game files
+                        {t.home.howToVerify}
                       </Button>
                     )}
                     <Button size="sm" variant="ghost" onClick={props.onDismissError}>
-                      Dismiss
+                      {t.common.dismiss}
                     </Button>
                   </>
                 }
               >
-                <span className="selectable">{error.message}</span>
+                <span className="selectable">{props.engine(error.message)}</span>
               </Notice>
             )}
             {snapshot?.gameRunning && (
               <Notice
                 tone="warning"
-                title="Football Manager 27 is running"
+                title={t.home.gameRunning.title}
                 actions={
                   <Button size="sm" onClick={props.onRefresh}>
-                    Check again
+                    {t.common.checkAgain}
                   </Button>
                 }
               >
-                Close the game before installing. Files cannot be replaced while it is open.
+                {t.home.gameRunning.body}
               </Notice>
             )}
             {snapshot && <VersionNotice snapshot={snapshot} />}
             {snapshot?.recovered && (
-              <Notice tone="info" title="An earlier install did not finish">
-                The original files were put back, so the game is as it was. You can start again.
+              <Notice tone="info" title={t.home.recovered.title}>
+                {t.home.recovered.body}
               </Notice>
             )}
             {snapshot?.game?.protected && snapshot.home !== "upToDate" && (
               <Notice
                 tone="warning"
-                title="This looks like a Game Pass install"
+                title={t.home.gamePass.title}
                 actions={
                   <Button size="sm" onClick={() => props.onOpenLink(MANUAL_STEPS)}>
-                    Open the manual steps
+                    {t.common.openManualSteps}
                   </Button>
                 }
               >
-                Game Pass often keeps the game folder locked. If the install cannot write to it, use the manual steps.
+                {t.home.gamePass.body}
               </Notice>
             )}
             {snapshot?.skin === "devCopy" && (
-              <Notice tone="info">The skin folder is a git working copy, so the app leaves it alone and manages bundles only.</Notice>
+              <Notice tone="info">{t.home.devCopy}</Notice>
             )}
             {snapshot?.manifestStale && snapshot.home !== "noManifest" && (
-              <Notice tone="info">You are offline. This is the last release information the app saved.</Notice>
+              <Notice tone="info">{t.home.stale}</Notice>
             )}
             {props.appUpdate && snapshot?.home !== "appUpdateRequired" && (
               <Notice
                 tone="info"
-                title={`CTRL Companion ${props.appUpdate.version} is available`}
+                title={t.home.appUpdate(props.appUpdate.version)}
                 actions={
                   <Button size="sm" onClick={props.onAppUpdate}>
-                    Update the app
+                    {t.common.updateTheApp}
                   </Button>
                 }
               />
@@ -326,15 +337,21 @@ export function Home(props: HomeProps) {
 
         {snapshot && snapshot.home !== "needsFolders" && (
           <dl className="mt-4 grid shrink-0 grid-cols-[auto_auto_auto_1fr] gap-x-8 text-[13px]">
-            <Fact label="Installed" value={snapshot.installedVersion ?? "None"} />
+            <Fact label={t.home.facts.installed} value={snapshot.installedVersion ?? t.common.none} />
             <Fact
-              label="Latest"
-              value={snapshot.latestVersion ? `${snapshot.latestVersion}${snapshot.releaseDate ? `, ${formatDate(snapshot.releaseDate)}` : ""}` : "Unknown"}
+              label={t.home.facts.latest}
+              value={
+                snapshot.latestVersion
+                  ? snapshot.releaseDate
+                    ? t.home.facts.latestOn(snapshot.latestVersion, formatDate(snapshot.releaseDate, lang))
+                    : snapshot.latestVersion
+                  : t.common.unknown
+              }
             />
-            <Fact label="Game version" value={snapshot.gameVersion ?? "Unknown"} />
+            <Fact label={t.home.facts.gameVersion} value={snapshot.gameVersion ?? t.common.unknown} />
             <Fact
-              label={snapshot.game ? `Game, ${storeName(snapshot.game.store)}` : "Game"}
-              value={snapshot.game?.root ?? "Not found"}
+              label={snapshot.game ? t.home.facts.gameFrom(t.stores[snapshot.game.store]) : t.home.facts.game}
+              value={snapshot.game?.root ?? t.common.notFound}
               path
             />
           </dl>
@@ -349,23 +366,22 @@ export function Home(props: HomeProps) {
  * states where the files still match and nothing else on screen mentions it.
  */
 function VersionNotice({ snapshot }: { snapshot: Snapshot }) {
+  const { t } = useI18n();
   const { compatibility, gameVersion, home } = snapshot;
   if (!gameVersion || compatibility === "supported" || compatibility === "unknown" || compatibility === "older") return null;
   if (!["notInstalled", "updateAvailable", "repair", "upToDate"].includes(home)) return null;
-  const release = `CTRL 27 ${snapshot.latestVersion ?? ""} was built for Football Manager ${snapshot.gameBuilds.join(" or ")}.`;
-  const title = `Not tested with Football Manager ${gameVersion}`;
+  const release = t.home.untested.release(snapshot.latestVersion ?? "", t.common.or(snapshot.gameBuilds));
+  const title = t.home.untested.title(gameVersion);
   if (home === "upToDate") {
     return (
       <Notice tone="warning" title={title}>
-        {release} The installed files still match, so the skin may work as it is. If screens look wrong, restore the original files in
-        Settings and wait for the next CTRL release.
+        {release} {t.home.untested.installed}
       </Notice>
     );
   }
   return (
     <Notice tone="warning" title={title}>
-      {release} The game files it replaces are the same on your version, so it can be installed, but it has not been tested there. One click in
-      Settings restores the originals if screens look wrong.
+      {release} {t.home.untested.notInstalled}
     </Notice>
   );
 }

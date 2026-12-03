@@ -3,6 +3,8 @@ use std::path::PathBuf;
 pub type Result<T> = std::result::Result<T, Error>;
 
 /// Every message names the next step, so the UI can show it as written.
+/// The window translates these by matching the English text, in
+/// `src/i18n/index.tsx`. Change both together.
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
     #[error("{context}: {source}")]

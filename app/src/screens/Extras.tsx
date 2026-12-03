@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Badge, Button, Card, Notice, OpenButton, Row } from "../components/ui";
-import { plural } from "../lib/format";
+import { useI18n, type Strings } from "../i18n";
 import type { Snapshot, TrophyFolder, TrophyStatus } from "../lib/types";
 
 export const TROPHY_PACK_URL = "https://sortitoutsi.net/graphics/style/32/trophies-megapack";
@@ -18,6 +18,7 @@ interface ExtrasProps {
 
 /** Optional additions to the skin. Each one gets a card of its own: what it is, what you have, and how to add it. */
 export function Extras(props: ExtrasProps) {
+  const { t } = useI18n();
   const { snapshot, trophies } = props;
   const noUserDir = !!snapshot && !snapshot.userDir;
   const folders = trophies?.folders ?? [];
@@ -26,44 +27,44 @@ export function Extras(props: ExtrasProps) {
   return (
     <div className="scroll-area min-h-0 flex-1 px-10 py-8">
       <div className="mx-auto max-w-[720px]">
-        <h1 className="title">Extras</h1>
+        <h1 className="title">{t.extras.title}</h1>
 
         <div className="mt-6 space-y-3">
           <Card>
-            <h2 className="card-title">Trophies</h2>
+            <h2 className="card-title">{t.extras.trophies}</h2>
             <p className="mt-1 text-text-soft">
-              CTRL 27 shows each competition's own trophy when you have a trophy pack. Without one, it shows a built-in trophy.
+              {t.extras.intro}
             </p>
 
             {noUserDir && (
-              <Notice tone="warning" title="The user folder is not known yet" className="mt-4">
-                Trophies go in its graphics folder. Choose the user folder in Settings first.
+              <Notice tone="warning" title={t.extras.noUserDirTitle} className="mt-4">
+                {t.extras.noUserDirBody}
               </Notice>
             )}
 
-            <h3 className="label mt-6">Your trophy pack</h3>
+            <h3 className="label mt-6">{t.extras.yourPack}</h3>
             <div className="mt-2 rounded-button bg-surface-raised p-4 [&>:first-child]:mt-0">
               {folders.length > 0 ? (
                 folders.map((folder) => (
                   <Row
                     key={folder.path}
                     title={folderName(folder.path)}
-                    status={<StatusBadge folder={folder} />}
-                    detail={describe(folder)}
+                    status={<StatusBadge folder={folder} t={t} />}
+                    detail={describe(folder, t)}
                     value={folder.path}
                     actions={
                       <>
                         {folder.state !== "missing" && (
-                          <OpenButton label="Open the trophy folder" onClick={() => props.onOpenTrophyFolder(folder.path)} />
+                          <OpenButton label={t.extras.openFolder} onClick={() => props.onOpenTrophyFolder(folder.path)} />
                         )}
                         {folder.canUndo && folder.state === "ready" && (
                           <Button size="sm" onClick={() => props.onUndoTrophies(folder)}>
-                            Undo
+                            {t.extras.undo}
                           </Button>
                         )}
                         {folder.state === "needsSetup" && (
                           <Button size="sm" variant="primary" onClick={() => props.onSetUpTrophies(folder)}>
-                            Set up
+                            {t.extras.setUp}
                           </Button>
                         )}
                       </>
@@ -71,41 +72,40 @@ export function Extras(props: ExtrasProps) {
                   />
                 ))
               ) : (
-                <p className="text-[13px] text-text-soft">No trophy pack yet. Follow the steps below to add one.</p>
+                <p className="text-[13px] text-text-soft">{t.extras.noPack}</p>
               )}
             </div>
 
             {folders.some((folder) => folder.badName) && (
-              <Notice tone="warning" title="A folder named trophies does not work in the game" className="mt-3">
-                Football Manager 27 does not show trophies from a folder with that name. Close the game, then rename the folder to trophy,
-                or install the pack again below and remove the old folder.
+              <Notice tone="warning" title={t.extras.badNameTitle} className="mt-3">
+                {t.extras.badNameBody}
               </Notice>
             )}
 
-            <h3 className="label mt-6">{installed ? "Update or replace the pack" : "Add a pack"}</h3>
+            <h3 className="label mt-6">{installed ? t.extras.updatePack : t.extras.addPack}</h3>
             <ol className="mt-2">
               <Step
                 number={1}
                 title={
                   <>
-                    Download the sortitoutsi Trophies Megapack
-                    <Badge className="bg-primary/15 text-primary">Recommended</Badge>
+                    {t.extras.downloadPack}
+                    <Badge className="bg-primary/15 text-primary">{t.extras.recommended}</Badge>
                   </>
                 }
-                body="Other packs work too, when their images are named by competition ID or mapped in a config.xml."
+                body={t.extras.otherPacks}
                 button={
                   <Button size="sm" onClick={() => props.onOpenLink(TROPHY_PACK_URL)}>
-                    Get the pack
+                    {t.extras.getPack}
                   </Button>
                 }
               />
               <Step
                 number={2}
-                title="Install the ZIP"
-                body="Its images are copied to graphics/trophy, renamed and mapped for CTRL 27."
+                title={t.extras.installZip}
+                body={t.extras.installZipBody}
                 button={
                   <Button size="sm" variant={installed ? "secondary" : "primary"} disabled={noUserDir} onClick={props.onInstallTrophies}>
-                    Choose ZIP
+                    {t.extras.chooseZip}
                   </Button>
                 }
               />
@@ -113,10 +113,10 @@ export function Extras(props: ExtrasProps) {
 
             <div className="mt-4 flex items-center gap-4 border-t border-line pt-4">
               <p className="min-w-0 flex-1 text-[13px] text-text-soft">
-                Extracted a pack yourself, or already have a trophy folder in graphics?
+                {t.extras.ownFolder}
               </p>
               <Button size="sm" variant="ghost" disabled={noUserDir} onClick={props.onChooseTrophyFolder}>
-                Use a folder
+                {t.extras.useFolder}
               </Button>
             </div>
           </Card>
@@ -149,33 +149,32 @@ function folderName(path: string): string {
   return path.split(/[\\/]/).filter(Boolean).pop() ?? path;
 }
 
-const STATUS: Record<TrophyFolder["state"], { label: string; className: string }> = {
-  ready: { label: "Ready", className: "bg-positive/15 text-positive" },
-  needsSetup: { label: "Needs setup", className: "bg-warning/15 text-warning" },
-  empty: { label: "Empty", className: "bg-fill text-text-soft" },
-  missing: { label: "Not installed", className: "bg-fill text-text-soft" },
+const STATUS_CLASS: Record<TrophyFolder["state"], string> = {
+  ready: "bg-positive/15 text-positive",
+  needsSetup: "bg-warning/15 text-warning",
+  empty: "bg-fill text-text-soft",
+  missing: "bg-fill text-text-soft",
 };
 
-function StatusBadge({ folder }: { folder: TrophyFolder }) {
-  const { label, className } = STATUS[folder.state];
+function StatusBadge({ folder, t }: { folder: TrophyFolder; t: Strings }) {
   return (
-    <Badge dot className={className}>
-      {label}
+    <Badge dot className={STATUS_CLASS[folder.state]}>
+      {t.extras.states[folder.state]}
     </Badge>
   );
 }
 
 /** The count beside the status badge. The badge already says the state. */
-function describe(folder: TrophyFolder): string | undefined {
+function describe(folder: TrophyFolder, t: Strings): string | undefined {
   switch (folder.state) {
     case "missing":
       return undefined;
     case "empty":
-      return "No trophy images found";
+      return t.extras.noImages;
     case "needsSetup":
     case "ready": {
-      const count = plural(folder.trophies, "trophy", "trophies");
-      return folder.unmatched > 0 ? `${count} · ${folder.unmatched.toLocaleString()} unmatched` : count;
+      const count = t.extras.trophyCount(folder.trophies);
+      return folder.unmatched > 0 ? `${count} · ${t.extras.unmatched(folder.unmatched)}` : count;
     }
   }
 }

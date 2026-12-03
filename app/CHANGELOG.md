@@ -9,6 +9,10 @@ fails when the version being tagged has no entry here.
 
 ## [Unreleased]
 
+### Added
+
+- The app is now available in Spanish, French, German, Italian, Portuguese and Turkish, the same languages as the website. It follows your system language, and you can change it in Settings.
+
 ## [0.1.0] - 3 December 2026
 
 First release.

@@ -1,5 +1,5 @@
 import { Button, Card, CheckIcon, Notice } from "../components/ui";
-import { storeName } from "../lib/format";
+import { useI18n } from "../i18n";
 import type { EngineError, Snapshot } from "../lib/types";
 
 /**
@@ -19,6 +19,7 @@ export function FirstRun({
   onBrowseGame: () => void;
   onBrowseUser: () => void;
 }) {
+  const { t, engine } = useI18n();
   const several = snapshot.gameCandidates.length > 1;
   const needsGame = !snapshot.game;
   const needsUser = !snapshot.userDir;
@@ -26,23 +27,23 @@ export function FirstRun({
   return (
     <div className="scroll-area min-h-0 flex-1 px-10 py-8">
       <div className="mx-auto max-w-[620px]">
-        <h1 className="title">Find your game</h1>
+        <h1 className="title">{t.firstRun.title}</h1>
         <p className="mt-2 text-text-soft">
           {needsGame
             ? several
-              ? "More than one Football Manager 27 install was found. Choose the one to install CTRL 27 into."
-              : "Football Manager 27 was not found in the usual places. Choose the folder it is installed in."
-            : "The game was found. One more folder is needed."}
+              ? t.firstRun.several
+              : t.firstRun.notFound
+            : t.firstRun.oneMore}
         </p>
 
         {error && (
           <Notice tone="error" className="mt-4">
-            <span className="selectable">{error.message}</span>
+            <span className="selectable">{engine(error.message)}</span>
           </Notice>
         )}
 
         <Card className="mt-5">
-          <h2 className="card-title">Game folder</h2>
+          <h2 className="card-title">{t.firstRun.gameFolder}</h2>
           {snapshot.game ? (
             <p className="mt-2 flex items-center gap-2 text-positive">
               <CheckIcon />
@@ -60,10 +61,10 @@ export function FirstRun({
                         className="flex w-full items-center gap-3 rounded-button bg-surface-raised px-4 py-3 text-left transition-colors hover:bg-surface-hover"
                       >
                         <span className="min-w-0 flex-1">
-                          <span className="block font-medium text-text">{storeName(game.store)}</span>
+                          <span className="block font-medium text-text">{t.stores[game.store]}</span>
                           <span className="block truncate font-mono text-[12px] text-text-soft">{game.root}</span>
                         </span>
-                        <span className="text-[13px] font-medium text-primary">Use this</span>
+                        <span className="text-[13px] font-medium text-primary">{t.firstRun.useThis}</span>
                       </button>
                     </li>
                   ))}
@@ -72,11 +73,11 @@ export function FirstRun({
               <div className="mt-3 flex items-center justify-between gap-4">
                 <p className="text-[13px] text-text-soft">
                   {snapshot.platform === "mac"
-                    ? "Pick the Football Manager 27 app, or the folder that holds it."
-                    : "Pick the folder that holds fm.exe. In Steam: Manage, then Browse local files."}
+                    ? t.firstRun.pickMac
+                    : t.firstRun.pickWin}
                 </p>
                 <Button variant={snapshot.gameCandidates.length > 0 ? "secondary" : "primary"} onClick={onBrowseGame}>
-                  Choose folder
+                  {t.common.chooseFolder}
                 </Button>
               </div>
             </>
@@ -85,7 +86,7 @@ export function FirstRun({
 
         {(needsUser || !needsGame) && (
           <Card className="mt-3">
-            <h2 className="card-title">User folder</h2>
+            <h2 className="card-title">{t.firstRun.userFolder}</h2>
             {snapshot.userDir ? (
               <p className="mt-2 flex items-center gap-2 text-positive">
                 <CheckIcon />
@@ -94,11 +95,10 @@ export function FirstRun({
             ) : (
               <div className="mt-2 flex items-center justify-between gap-4">
                 <p className="text-[13px] text-text-soft">
-                  This is the folder that holds your saves, skins and graphics. If you have not started the game yet, start it once so the
-                  folder is created.
+                  {t.firstRun.userHelp}
                 </p>
                 <Button variant="primary" onClick={onBrowseUser}>
-                  Choose folder
+                  {t.common.chooseFolder}
                 </Button>
               </div>
             )}

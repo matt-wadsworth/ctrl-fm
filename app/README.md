@@ -77,6 +77,14 @@ pnpm sync-theme --check        # fails if tokens.css is out of date
 
 The CTRL 27 wordmark on Home uses Big Shoulders in uppercase, and everything else uses Geist. Both are bundled through Fontsource, so the first screen is styled offline. Dark text on the yellow primary button has a contrast ratio of about 12.6 to 1.
 
+## Languages
+
+The window is in English, Spanish, French, German, Italian, Portuguese and Turkish, the same languages as the website. Every string is in `src/i18n/`: `en.ts` is the source, and each other language is a copy of it with the values translated. Text that holds numbers or names is a function, so each language handles its own word order and plurals. TypeScript fails the build when a language is missing a string.
+
+The app follows the system language on first launch, and the choice in Settings is remembered after that. To add a language, copy `en.ts`, translate it and list it in `src/i18n/index.tsx`.
+
+The engine writes its errors in English. `src/i18n/index.tsx` matches the ones it knows against the templates in `core/src/error.rs` and shows them translated, so keep the two in step when a message changes. Anything it does not recognise, such as a file system error, is shown as the engine wrote it. Release notes and the log stay in English.
+
 ## Home artwork
 
 The source layers (`bg.png`, `players.png`, `logo.png`) are not kept in this repo. Put them in `../assets`, which git ignores, or set `CTRL_ART_SOURCE` to their folder. After changing them:

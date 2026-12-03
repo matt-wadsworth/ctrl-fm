@@ -1,13 +1,9 @@
 import logo from "../assets/home/logo.webp";
+import { useI18n } from "../i18n";
 
 export type Tab = "home" | "changelog" | "extras" | "settings";
 
-const tabs: Array<{ id: Tab; label: string }> = [
-  { id: "home", label: "Home" },
-  { id: "changelog", label: "Changelog" },
-  { id: "extras", label: "Extras" },
-  { id: "settings", label: "Settings" },
-];
+const tabs: Tab[] = ["home", "changelog", "extras", "settings"];
 
 /**
  * The window's own header: logo and name, tabs, then window buttons. The
@@ -37,6 +33,7 @@ export function TitleBar({
   onToggleMaximise: () => void;
   onClose: () => void;
 }) {
+  const { t } = useI18n();
   return (
     <header className="relative z-30 shrink-0 bg-bg-dark">
       <div data-tauri-drag-region className={`flex h-12 items-stretch ${mac ? "pl-[84px]" : "pl-4"}`}>
@@ -47,8 +44,8 @@ export function TitleBar({
           </span>
         </div>
 
-        <nav className="flex items-stretch" aria-label="Sections">
-          {tabs.map(({ id, label }) => {
+        <nav className="flex items-stretch" aria-label={t.nav.sections}>
+          {tabs.map((id) => {
             const active = id === tab;
             return (
               <button
@@ -61,7 +58,7 @@ export function TitleBar({
                   active ? "text-text" : "text-text-faint hover:text-text"
                 }`}
               >
-                {label}
+                {t.nav[id]}
                 <span
                   aria-hidden
                   className={`absolute inset-x-3.5 bottom-0 h-0.5 bg-primary transition-opacity duration-150 ${
@@ -79,7 +76,7 @@ export function TitleBar({
           <div className="flex items-stretch">
             <button
               type="button"
-              aria-label="Minimise"
+              aria-label={t.nav.minimise}
               onClick={onMinimise}
               className="flex w-12 items-center justify-center text-text-soft transition-colors hover:bg-fill hover:text-text"
             >
@@ -89,7 +86,7 @@ export function TitleBar({
             </button>
             <button
               type="button"
-              aria-label={maximised ? "Restore" : "Maximise"}
+              aria-label={maximised ? t.nav.restore : t.nav.maximise}
               onClick={onToggleMaximise}
               className="flex w-12 items-center justify-center text-text-soft transition-colors hover:bg-fill hover:text-text"
             >
@@ -103,7 +100,7 @@ export function TitleBar({
             </button>
             <button
               type="button"
-              aria-label="Close"
+              aria-label={t.nav.close}
               onClick={onClose}
               className="flex w-12 items-center justify-center text-text-soft transition-colors hover:bg-negative hover:text-bg"
             >

@@ -3,7 +3,7 @@ import { ProgressOverlay } from "./components/ProgressOverlay";
 import { TitleBar, type Tab } from "./components/TitleBar";
 import { Button, Dialog, FileList, Notice } from "./components/ui";
 import { api, toEngineError, type Api } from "./lib/api";
-import { plural } from "./lib/format";
+import { useI18n } from "./i18n";
 import type {
   AppUpdate,
   EngineError,
@@ -25,7 +25,6 @@ type TaskKind = "install" | "restore" | "uninstall" | "appUpdate" | "trophies" |
 
 interface Task {
   kind: TaskKind;
-  title: string;
   progress: Progress | null;
   log: string[];
   cancelling: boolean;
@@ -37,16 +36,12 @@ interface Prompt {
   confirm?: { label: string; danger?: boolean; run: () => void };
 }
 
-const taskTitle: Record<TaskKind, string> = {
-  install: "Installing CTRL 27",
-  restore: "Restoring original bundles",
-  uninstall: "Uninstalling CTRL 27",
-  appUpdate: "Updating CTRL Companion",
-  trophies: "Setting up trophies",
-  trophyUndo: "Undoing trophy setup",
-};
-
 export function App() {
+  const { t, engine } = useI18n();
+  const d = t.dialogs;
+  // Engine progress arrives through a listener set up once, so it reads the current language from here.
+  const steps = useRef(t.progress.steps);
+  steps.current = t.progress.steps;
   const [tab, setTab] = useState<Tab>("home");
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
   const [loading, setLoading] = useState(true);
@@ -55,7 +50,7 @@ export function App() {
   const [prompt, setPrompt] = useState<Prompt | null>(null);
   const [appUpdate, setAppUpdate] = useState<AppUpdate | null>(null);
   const [checkingAppUpdate, setCheckingAppUpdate] = useState(false);
-  const [appUpdateNote, setAppUpdateNote] = useState<string | null>(null);
+  const [appUpdateNote, setAppUpdateNote] = useState<"latest" | "failed" | null>(null);
   const [maximised, setMaximised] = useState(false);
   const [trophies, setTrophies] = useState<TrophyStatus | null>(null);
   const requests = useRef(0);
@@ -78,10 +73,10 @@ export function App() {
     try {
       const update = await (await api()).checkAppUpdate();
       setAppUpdate(update);
-      if (announce) setAppUpdateNote(update ? null : "You have the latest version.");
+      if (announce) setAppUpdateNote(update ? null : "latest");
     } catch {
       // A failed check is not worth interrupting anyone for at launch.
-      if (announce) setAppUpdateNote("Could not check for an app update. Check your connection and try again.");
+      if (announce) setAppUpdateNote("failed");
     } finally {
       setCheckingAppUpdate(false);
     }
@@ -114,7 +109,11 @@ export function App() {
     void (async () => {
       const client = await api();
       const off = await Promise.all([
-        client.onProgress((progress) => setTask((current) => (current ? { ...current, progress } : current))),
+        client.onProgress((progress) =>
+          setTask((current) =>
+            current ? { ...current, progress: { ...progress, label: steps.current[progress.step] ?? progress.label } } : current,
+          ),
+        ),
         client.onLog((line) => setTask((current) => (current ? { ...current, log: [...current.log.slice(-400), line] } : current))),
         client.onMaximised(setMaximised),
       ]);
@@ -130,7 +129,7 @@ export function App() {
   const begin = (kind: TaskKind) => {
     setError(null);
     setPrompt(null);
-    setTask({ kind, title: taskTitle[kind], progress: null, log: [], cancelling: false });
+    setTask({ kind, progress: null, log: [], cancelling: false });
   };
 
   const finish = async () => {
@@ -144,15 +143,15 @@ export function App() {
       const report = await (await api()).install(force);
       await finish();
       setPrompt({
-        title: `CTRL 27 ${report.version} is installed`,
+        title: d.installed.title(report.version),
         body: (
           <>
             <p>
-              {report.replaced.length > 0 ? `${plural(report.replaced.length, "bundle")} replaced` : "No bundles needed replacing"}
-              {report.skinReplaced ? ", and the skin folder is up to date." : "."}
+              {report.replaced.length > 0 ? d.installed.replaced(report.replaced.length) : d.installed.noneReplaced}
+              {report.skinReplaced ? d.installed.skinUpdated : d.installed.end}
             </p>
-            <p>Open Football Manager 27, go to Preferences and choose CTRL 27 as your skin.</p>
-            {report.skinDevCopy && <p>The skin folder is a git working copy, so it was left alone.</p>}
+            <p>{d.installed.next}</p>
+            {report.skinDevCopy && <p>{d.installed.devCopy}</p>}
           </>
         ),
       });
@@ -166,29 +165,22 @@ export function App() {
   };
 
   const describeRestore = (report: RestoreReport, uninstalled: boolean): Prompt => ({
-    title: uninstalled ? "CTRL 27 is removed" : "Original bundles restored",
+    title: uninstalled ? d.restored.titleUninstalled : d.restored.titleRestored,
     body: (
       <>
         <p>
-          {report.restored.length > 0
-            ? `${plural(report.restored.length, "bundle")} restored from backup.`
-            : "No bundles needed restoring."}
-          {uninstalled && report.skinFilesRemoved > 0 && ` ${plural(report.skinFilesRemoved, "skin file")} removed.`}
+          {report.restored.length > 0 ? d.restored.restored(report.restored.length) : d.restored.noneRestored}
+          {uninstalled && report.skinFilesRemoved > 0 && ` ${d.restored.skinFilesRemoved(report.skinFilesRemoved)}`}
         </p>
-        {report.leftAlone.length > 0 && (
-          <p>{plural(report.leftAlone.length, "file")} had already been replaced by the game, so they were left alone.</p>
-        )}
+        {report.leftAlone.length > 0 && <p>{d.restored.leftAlone(report.leftAlone.length)}</p>}
         {report.missingBackup.length > 0 && (
           <>
-            <p>
-              There is no backup for the files below. In Steam, right-click Football Manager 27, then choose Properties, Installed Files,
-              Verify integrity of game files to restore them.
-            </p>
+            <p>{d.restored.missingBackup}</p>
             <FileList names={report.missingBackup} />
           </>
         )}
-        {uninstalled && report.skinLeftAlone && <p>The skin folder was not installed by this app, so it was left where it is.</p>}
-        {uninstalled && <p>If CTRL 27 is still selected in the game, switch to the default skin in Preferences.</p>}
+        {uninstalled && report.skinLeftAlone && <p>{d.restored.skinLeftAlone}</p>}
+        {uninstalled && <p>{d.restored.switchSkin}</p>}
       </>
     ),
   });
@@ -218,7 +210,7 @@ export function App() {
                 ...current,
                 progress: {
                   step: "downloading",
-                  label: percent === 100 ? "Restarting" : "Downloading the app",
+                  label: percent === 100 ? t.progress.restarting : t.progress.downloadingApp,
                   detail: `CTRL Companion ${appUpdate.version}`,
                   percent: percent ?? 0,
                   cancellable: false,
@@ -231,7 +223,7 @@ export function App() {
       setTask(null);
       setError({
         code: "other",
-        message: `The app update did not install (${toEngineError(failure).message}). Try again, or download the latest version from GitHub.`,
+        message: d.appUpdateFailed(toEngineError(failure).message),
         names: [],
       });
       setTab("home");
@@ -241,47 +233,36 @@ export function App() {
   const askInstallAnyway = () => {
     if (!snapshot) return;
     setPrompt({
-      title: "Install anyway?",
+      title: d.installAnyway.title,
       body: (
         <>
-          <p>
-            These game files do not match any game build CTRL 27 {snapshot.latestVersion} was made for. The game has probably updated, or
-            another mod has changed them.
-          </p>
+          <p>{d.installAnyway.body(snapshot.latestVersion ?? "")}</p>
           <FileList names={snapshot.blocked} />
-          <p>
-            Replacing them with bundles built for a different game build can stop the game from loading. Each file is backed up first, and
-            Restore original bundles in Settings puts them back.
-          </p>
-          <p>It is safer to wait for the next CTRL 27 release.</p>
+          <p>{d.installAnyway.risk}</p>
+          <p>{d.installAnyway.safer}</p>
         </>
       ),
-      confirm: { label: "Install anyway", danger: true, run: () => void runInstall(true) },
+      confirm: { label: d.installAnyway.confirm, danger: true, run: () => void runInstall(true) },
     });
   };
 
   const askRestore = () =>
     setPrompt({
-      title: "Restore original bundles?",
-      body: (
-        <p>
-          The game's own bundles are copied back from backup. The skin folder stays, but CTRL 27 will not look right without its bundles.
-          You can install again at any time.
-        </p>
-      ),
-      confirm: { label: "Restore", run: () => void runRemove("restore") },
+      title: d.restore.title,
+      body: <p>{d.restore.body}</p>,
+      confirm: { label: d.restore.confirm, run: () => void runRemove("restore") },
     });
 
   const askUninstall = () =>
     setPrompt({
-      title: "Uninstall CTRL 27?",
+      title: d.uninstall.title,
       body: (
         <>
-          <p>The original bundles are restored and the skin files this app installed are removed. Your saves and other skins are not touched.</p>
-          <p>Switch to the default skin in the game's Preferences first, if CTRL 27 is selected.</p>
+          <p>{d.uninstall.body}</p>
+          <p>{d.uninstall.switchFirst}</p>
         </>
       ),
-      confirm: { label: "Uninstall", danger: true, run: () => void runRemove("uninstall") },
+      confirm: { label: d.uninstall.confirm, danger: true, run: () => void runRemove("uninstall") },
     });
 
   const runVerify = async () => {
@@ -289,35 +270,32 @@ export function App() {
     try {
       await (await api()).verifyGameFiles();
       setPrompt({
-        title: "Steam is verifying the game files",
+        title: d.verifying.title,
         body: (
           <>
-            <p>Steam shows its own progress and downloads anything that is missing or changed. This can take a few minutes.</p>
-            <p>When Steam says it has finished, come back here and choose Check again on Home.</p>
+            <p>{d.verifying.body}</p>
+            <p>{d.verifying.next}</p>
           </>
         ),
       });
     } catch (failure) {
-      setPrompt({ title: "Steam could not be asked", body: <p className="selectable">{toEngineError(failure).message}</p> });
+      setPrompt({ title: d.steamFailed, body: <p className="selectable">{engine(toEngineError(failure).message)}</p> });
     }
   };
 
   const askVerify = () => {
     const hasCtrlBundles = snapshot?.bundles.some((b) => b.status.kind === "installed" || b.status.kind === "olderCtrl") ?? false;
     setPrompt({
-      title: "Verify game files with Steam?",
+      title: d.verify.title,
       body: (
         <>
-          <p>Steam checks every Football Manager 27 file and downloads fresh copies of any that are missing or changed.</p>
+          <p>{d.verify.body}</p>
           <p>
-            {hasCtrlBundles
-              ? "That includes the CTRL 27 bundles, which Steam swaps back for the game's originals. Install CTRL 27 again here afterwards."
-              : "Changes other mods made to the game's own files are undone as well."}{" "}
-            Your saves, skins folder and backups are not touched.
+            {hasCtrlBundles ? d.verify.withCtrl : d.verify.withoutCtrl} {d.verify.untouched}
           </p>
         </>
       ),
-      confirm: { label: "Verify with Steam", run: () => void runVerify() },
+      confirm: { label: d.verify.confirm, run: () => void runVerify() },
     });
   };
 
@@ -327,7 +305,7 @@ export function App() {
       const picked =
         path ??
         (await client.pickFolder(
-          kind === "game" ? "Choose the Football Manager 27 folder" : "Choose the Football Manager 27 user folder",
+          kind === "game" ? t.pickers.gameFolder : t.pickers.userFolder,
           kind === "game" ? snapshot?.game?.root : snapshot?.userDir,
         ));
       if (!picked) return;
@@ -336,7 +314,7 @@ export function App() {
       else await client.setUserDir(picked);
       await refresh(false);
     } catch (failure) {
-      setPrompt({ title: "That folder will not work", body: <p className="selectable">{toEngineError(failure).message}</p> });
+      setPrompt({ title: d.badFolder, body: <p className="selectable">{engine(toEngineError(failure).message)}</p> });
     }
   };
 
@@ -344,7 +322,7 @@ export function App() {
     try {
       await (await api()).openFolder(which);
     } catch (failure) {
-      setPrompt({ title: "Could not open the folder", body: <p>{toEngineError(failure).message}</p> });
+      setPrompt({ title: d.openFailed, body: <p>{engine(toEngineError(failure).message)}</p> });
     }
   };
 
@@ -363,102 +341,84 @@ export function App() {
       // Cancelling is the user's own choice, so it is not shown as a failure.
       if (engineError.code !== "cancelled") {
         setPrompt({
-          title: kind === "trophies" ? "The trophies were not set up" : "The trophy setup was not undone",
-          body: <p className="selectable">{engineError.message}</p>,
+          title: kind === "trophies" ? d.trophiesFailed : d.undoFailed,
+          body: <p className="selectable">{engine(engineError.message)}</p>,
         });
       }
     }
   };
 
   const describeTrophies = (report: TrophyReport): Prompt => ({
-    title: `${plural(report.trophies, "trophy is", "trophies are")} set up`,
+    title: d.trophiesDone.title(report.trophies),
     body: (
       <>
-        <p>
-          {report.renamed > 0
-            ? `${plural(report.renamed, "image")} renamed to <id>_trophy.png, and config.xml maps them for CTRL 27.`
-            : "The images already had the right names. config.xml maps them for CTRL 27."}
-        </p>
-        {report.unmatched > 0 && (
-          <p>
-            {plural(report.unmatched, "image")} could not be matched to a competition, so{" "}
-            {report.unmatched === 1 ? "it was" : "they were"} left alone.
-          </p>
-        )}
+        <p>{report.renamed > 0 ? d.trophiesDone.renamed(report.renamed) : d.trophiesDone.alreadyNamed}</p>
+        {report.unmatched > 0 && <p>{d.trophiesDone.unmatched(report.unmatched)}</p>}
         <FileList names={[report.path]} />
-        <p>If Football Manager 27 is open, use Reload Skin or restart the game to see them.</p>
+        <p>{d.trophiesDone.reload}</p>
       </>
     ),
   });
 
   const askInstallTrophies = (source: string, found?: TrophyFolder) =>
     setPrompt({
-      title: "Install this trophy pack?",
+      title: d.installPack.title,
       body: (
         <>
           <FileList names={[source]} />
-          <p>
-            {found ? `${plural(found.trophies, "trophy", "trophies")} found. The` : "Its"} images are copied to graphics/trophy in your user
-            folder, renamed to &lt;id&gt;_trophy.png and mapped in config.xml for CTRL 27.
-          </p>
-          <p>Images already there are kept, unless the pack has a newer one for the same competition.</p>
+          <p>{found ? d.installPack.found(found.trophies) : d.installPack.body}</p>
+          <p>{d.installPack.kept}</p>
         </>
       ),
       confirm: {
-        label: "Install",
+        label: d.installPack.confirm,
         run: () => void runTrophies("trophies", async (client) => describeTrophies(await client.installTrophies(source))),
       },
     });
 
   const askSetUpTrophies = (folder: TrophyFolder) =>
     setPrompt({
-      title: "Set up this folder?",
+      title: d.setUp.title,
       body: (
         <>
           <FileList names={[folder.path]} />
           <p>
-            {plural(folder.trophies, "trophy", "trophies")} found.{" "}
-            {folder.pending > 0
-              ? `${plural(folder.pending, "image is", "images are")} renamed to <id>_trophy.png where ${folder.pending === 1 ? "it is" : "they are"}, and config.xml is rewritten to map them for CTRL 27.`
-              : "config.xml is rewritten to map them for CTRL 27."}
+            {d.setUp.found(folder.trophies)} {folder.pending > 0 ? d.setUp.rename(folder.pending) : d.setUp.rewrite}
           </p>
-          <p>The original config.xml is kept beside the new one, and Undo puts the folder back as it was.</p>
+          <p>{d.setUp.undoable}</p>
           {folder.badName && (
-            <Notice tone="warning" title="A folder named trophies does not work in the game">
-              Football Manager 27 does not show trophies from a folder with that name. Rename it to trophy first, then choose it again.
+            <Notice tone="warning" title={t.extras.badNameTitle}>
+              {d.setUp.badNameBody}
             </Notice>
           )}
         </>
       ),
       confirm: {
-        label: "Set up",
+        label: d.setUp.confirm,
         run: () => void runTrophies("trophies", async (client) => describeTrophies(await client.setupTrophies(folder.path))),
       },
     });
 
   const askUndoTrophies = (folder: TrophyFolder) =>
     setPrompt({
-      title: "Undo the trophy setup?",
+      title: d.undo.title,
       body: (
         <>
           <FileList names={[folder.path]} />
-          <p>
-            The images get their original names back and the original config.xml is restored. No images are removed. CTRL 27 shows its
-            built-in trophy until the folder is set up again.
-          </p>
+          <p>{d.undo.body}</p>
         </>
       ),
       confirm: {
-        label: "Undo",
+        label: d.undo.confirm,
         run: () =>
           void runTrophies("trophyUndo", async (client) => {
             const report = await client.undoTrophies(folder.path);
             return {
-              title: "The trophy folder is back as it was",
+              title: d.undo.doneTitle,
               body: (
                 <p>
-                  {plural(report.renamed, "image")} renamed back
-                  {report.configs > 0 ? ", and the original config.xml restored." : "."}
+                  {d.undo.renamed(report.renamed)}
+                  {report.configs > 0 ? d.undo.configRestored : d.undo.end}
                 </p>
               ),
             };
@@ -468,10 +428,10 @@ export function App() {
 
   const chooseTrophyPack = async () => {
     try {
-      const picked = await (await api()).pickFile("Choose a trophy pack", ["zip"]);
+      const picked = await (await api()).pickFile(t.pickers.trophyPack, ["zip"]);
       if (picked) askInstallTrophies(picked);
     } catch (failure) {
-      setPrompt({ title: "That file will not work", body: <p className="selectable">{toEngineError(failure).message}</p> });
+      setPrompt({ title: d.badFile, body: <p className="selectable">{engine(toEngineError(failure).message)}</p> });
     }
   };
 
@@ -479,16 +439,16 @@ export function App() {
   const chooseTrophyFolder = async () => {
     try {
       const client = await api();
-      const picked = await client.pickFolder("Choose a trophy folder", trophies?.defaultDir ?? snapshot?.userDir);
+      const picked = await client.pickFolder(t.pickers.trophyFolder, trophies?.defaultDir ?? snapshot?.userDir);
       if (!picked) return;
       const folder = await client.inspectTrophies(picked);
       if (folder.trophies === 0) {
         setPrompt({
-          title: "No trophies were found there",
+          title: d.noTrophies.title,
           body: (
             <>
               <FileList names={[picked]} />
-              <p>A trophy pack has PNG images named by competition ID, such as 11.png, or a config.xml that maps them to competitions.</p>
+              <p>{d.noTrophies.body}</p>
             </>
           ),
         });
@@ -497,13 +457,13 @@ export function App() {
       } else if (folder.state === "ready") {
         await refreshTrophies();
         setPrompt({
-          title: "That folder is already set up",
+          title: d.alreadySetUp.title,
           body: (
             <>
-              <p>{plural(folder.trophies, "trophy is", "trophies are")} named and mapped for CTRL 27. There is nothing to do.</p>
+              <p>{d.alreadySetUp.body(folder.trophies)}</p>
               {folder.badName && (
-                <Notice tone="warning" title="A folder named trophies does not work in the game">
-                  Football Manager 27 does not show trophies from a folder with that name. Close the game, then rename it to trophy.
+                <Notice tone="warning" title={t.extras.badNameTitle}>
+                  {d.alreadySetUp.badNameBody}
                 </Notice>
               )}
             </>
@@ -513,7 +473,7 @@ export function App() {
         askSetUpTrophies(folder);
       }
     } catch (failure) {
-      setPrompt({ title: "That folder will not work", body: <p className="selectable">{toEngineError(failure).message}</p> });
+      setPrompt({ title: d.badFolder, body: <p className="selectable">{engine(toEngineError(failure).message)}</p> });
     }
   };
 
@@ -521,7 +481,7 @@ export function App() {
     try {
       await (await api()).openTrophyFolder(path);
     } catch (failure) {
-      setPrompt({ title: "Could not open the folder", body: <p>{toEngineError(failure).message}</p> });
+      setPrompt({ title: d.openFailed, body: <p>{engine(toEngineError(failure).message)}</p> });
     }
   };
 
@@ -576,6 +536,7 @@ export function App() {
               onOpenLink={openLink}
               onVerify={askVerify}
               onDismissError={() => setError(null)}
+              engine={engine}
             />
           ))}
         {tab === "changelog" && <Changelog snapshot={snapshot} onOpenLink={openLink} />}
@@ -610,7 +571,7 @@ export function App() {
 
         {task && (
           <ProgressOverlay
-            title={task.title}
+            title={t.tasks[task.kind]}
             progress={task.progress}
             log={task.log}
             cancelling={task.cancelling}
@@ -626,14 +587,14 @@ export function App() {
           actions={
             prompt.confirm ? (
               <>
-                <Button onClick={() => setPrompt(null)}>Cancel</Button>
+                <Button onClick={() => setPrompt(null)}>{t.common.cancel}</Button>
                 <Button variant={prompt.confirm.danger ? "danger" : "primary"} onClick={prompt.confirm.run}>
                   {prompt.confirm.label}
                 </Button>
               </>
             ) : (
               <Button variant="primary" onClick={() => setPrompt(null)}>
-                Done
+                {t.common.done}
               </Button>
             )
           }

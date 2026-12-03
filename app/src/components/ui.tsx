@@ -193,6 +193,46 @@ export function Action({ title, body, button }: { title: ReactNode; body: string
   );
 }
 
+/** A native drop-down styled like a small secondary button, so the system handles keyboard and screen readers. */
+export function Select<T extends string>({
+  value,
+  options,
+  onChange,
+  label,
+}: {
+  value: T;
+  options: Array<{ value: T; label: string; lang?: string }>;
+  onChange: (value: T) => void;
+  label: string;
+}) {
+  return (
+    <span className="relative inline-flex shrink-0">
+      <select
+        aria-label={label}
+        value={value}
+        onChange={(event) => onChange(event.target.value as T)}
+        className="h-9 cursor-pointer appearance-none rounded-button bg-fill pl-3.5 pr-9 text-[13px] font-medium text-text transition-colors duration-150 hover:bg-fill-hover"
+      >
+        {options.map((option) => (
+          <option key={option.value} value={option.value} lang={option.lang} className="bg-surface-raised text-text">
+            {option.label}
+          </option>
+        ))}
+      </select>
+      <svg
+        className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-text-soft"
+        width="10"
+        height="10"
+        viewBox="0 0 10 10"
+        fill="none"
+        aria-hidden
+      >
+        <path d="m2 3.5 3 3 3-3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    </span>
+  );
+}
+
 export function OpenButton({ label, onClick }: { label: string; onClick: () => void }) {
   return (
     <Button size="icon" variant="ghost" aria-label={label} title={label} onClick={onClick}>

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { Progress } from "../lib/types";
+import { useI18n } from "../i18n";
 import { Button } from "./ui";
 
 /**
@@ -19,6 +20,7 @@ export function ProgressOverlay({
   cancelling: boolean;
   onCancel: () => void;
 }) {
+  const { t } = useI18n();
   const [details, setDetails] = useState(false);
   const logEnd = useRef<HTMLDivElement>(null);
   const percent = Math.round(progress?.percent ?? 0);
@@ -39,7 +41,7 @@ export function ProgressOverlay({
         <p className="label">{title}</p>
         <div className="mt-1 flex items-end justify-between gap-6">
           <h2 className="text-[26px] font-semibold leading-tight text-text" aria-live="polite">
-            {cancelling ? "Cancelling" : (progress?.label ?? "Getting ready")}
+            {cancelling ? t.progress.cancelling : (progress?.label ?? t.progress.gettingReady)}
           </h2>
           <p className="text-[26px] font-semibold leading-tight tabular-nums text-text" aria-hidden>
             {percent}%
@@ -66,20 +68,20 @@ export function ProgressOverlay({
 
         <div className="mt-6 flex items-center justify-between">
           <Button variant="ghost" size="sm" aria-expanded={details} onClick={() => setDetails((open) => !open)}>
-            {details ? "Hide details" : "Details"}
+            {details ? t.progress.hideDetails : t.progress.details}
           </Button>
           {cancellable ? (
             <Button variant="secondary" size="sm" disabled={cancelling} onClick={onCancel}>
-              Cancel
+              {t.common.cancel}
             </Button>
           ) : (
-            <p className="text-[13px] text-text-faint">Almost done. Keep the app open.</p>
+            <p className="text-[13px] text-text-faint">{t.progress.almostDone}</p>
           )}
         </div>
 
         {details && (
           <div className="scroll-area selectable mt-3 h-36 rounded-button bg-bg-dark p-3 font-mono text-[12px] leading-relaxed text-text-soft">
-            {log.length === 0 ? <p className="text-text-faint">Nothing logged yet.</p> : log.map((line, index) => <p key={index}>{line}</p>)}
+            {log.length === 0 ? <p className="text-text-faint">{t.progress.nothingLogged}</p> : log.map((line, index) => <p key={index}>{line}</p>)}
             <div ref={logEnd} />
           </div>
         )}
