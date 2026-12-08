@@ -321,17 +321,6 @@ export function Home(props: HomeProps) {
             {snapshot?.manifestStale && snapshot.home !== "noManifest" && (
               <Notice tone="info">{t.home.stale}</Notice>
             )}
-            {props.appUpdate && snapshot?.home !== "appUpdateRequired" && (
-              <Notice
-                tone="info"
-                title={t.home.appUpdate(props.appUpdate.version)}
-                actions={
-                  <Button size="sm" onClick={props.onAppUpdate}>
-                    {t.common.updateTheApp}
-                  </Button>
-                }
-              />
-            )}
           </div>
         </div>
 

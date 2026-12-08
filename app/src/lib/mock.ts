@@ -207,7 +207,11 @@ export function mockApi(): Api {
     },
     relaunchElevated: async () => {},
     verifyGameFiles: async () => {},
-    checkAppUpdate: async () => null,
+    // ?appUpdate previews the title bar button for a newer app.
+    checkAppUpdate: async () =>
+      new URLSearchParams(window.location.search).has("appUpdate")
+        ? { version: "0.3.0", notes: null, install: async () => {} }
+        : null,
     onProgress: async (handler) => {
       progress = handler;
       return () => {

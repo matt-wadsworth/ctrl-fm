@@ -23,6 +23,8 @@ export function TitleBar({
   onMinimise,
   onToggleMaximise,
   onClose,
+  appUpdate,
+  onAppUpdate,
 }: {
   tab: Tab;
   onTab: (tab: Tab) => void;
@@ -32,6 +34,9 @@ export function TitleBar({
   onMinimise: () => void;
   onToggleMaximise: () => void;
   onClose: () => void;
+  /** The version on offer, when a newer app is available. */
+  appUpdate: string | null;
+  onAppUpdate: () => void;
 }) {
   const { t } = useI18n();
   return (
@@ -39,7 +44,11 @@ export function TitleBar({
       <div data-tauri-drag-region className={`flex h-12 items-stretch ${mac ? "pl-[84px]" : "pl-4"}`}>
         <div data-tauri-drag-region className="flex items-center gap-2.5 pr-6">
           <img src={logo} alt="" width={20} height={20} className="pointer-events-none" draggable={false} />
-          <span data-tauri-drag-region className="text-[13px] font-semibold text-text">
+          {/* Near the minimum width there is no room for the name beside the update button, so the logo stands alone. */}
+          <span
+            data-tauri-drag-region
+            className={`whitespace-nowrap text-[13px] font-semibold text-text ${appUpdate ? "max-[900px]:sr-only" : ""}`}
+          >
             CTRL Companion
           </span>
         </div>
@@ -54,7 +63,7 @@ export function TitleBar({
                 disabled={tabsDisabled}
                 aria-current={active ? "page" : undefined}
                 onClick={() => onTab(id)}
-                className={`relative px-3.5 text-[13px] font-medium transition-colors duration-150 disabled:text-text-faint ${
+                className={`relative whitespace-nowrap px-3.5 text-[13px] font-medium transition-colors duration-150 disabled:text-text-faint ${
                   active ? "text-text" : "text-text-faint hover:text-text"
                 }`}
               >
@@ -71,6 +80,24 @@ export function TitleBar({
         </nav>
 
         <div data-tauri-drag-region className="flex-1" />
+
+        {appUpdate && (
+          <div data-tauri-drag-region className={`flex items-center ${mac ? "pr-3" : "pr-2"}`}>
+            <button
+              type="button"
+              disabled={tabsDisabled}
+              title={t.home.appUpdate(appUpdate)}
+              onClick={onAppUpdate}
+              className="inline-flex h-7 items-center gap-1.5 whitespace-nowrap rounded-full bg-primary/15 pl-2 pr-3 text-[12px] font-medium text-primary transition-colors duration-150 hover:bg-primary/25 disabled:bg-fill disabled:text-text-faint"
+            >
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden>
+                <path d="M7 2.5v7M4 6.5l3 3 3-3M3 11.5h8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              {t.common.updateTheApp}
+              <span className="sr-only">, {t.home.appUpdate(appUpdate)}</span>
+            </button>
+          </div>
+        )}
 
         {!mac && (
           <div className="flex items-stretch">

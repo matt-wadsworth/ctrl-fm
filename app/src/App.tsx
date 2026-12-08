@@ -506,6 +506,8 @@ export function App() {
         onMinimise={() => void api().then((client) => client.minimise())}
         onToggleMaximise={() => void api().then((client) => client.toggleMaximise())}
         onClose={() => void api().then((client) => client.close())}
+        appUpdate={appUpdate?.version ?? null}
+        onAppUpdate={() => void runAppUpdate()}
       />
 
       <main className="relative flex min-h-0 flex-1 flex-col">

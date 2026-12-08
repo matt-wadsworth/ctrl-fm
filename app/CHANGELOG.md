@@ -11,11 +11,13 @@ fails when the version being tagged has no entry here.
 
 ### Changed
 
+- A new version of the app is offered by a small button in the title bar, instead of a notice on Home.
 - A new app icon: the yellow bolt on a dark blue rounded tile. On the Mac it is sized to match other apps in the Dock.
 
 ### Fixed
 
 - The Change buttons in Settings were still in English in other languages.
+- The title bar no longer wraps onto two lines in longer languages when the window is narrow.
 
 ## [0.2.0] - 3 December 2026
 
