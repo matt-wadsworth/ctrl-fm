@@ -45,7 +45,7 @@ export function Settings(props: SettingsProps) {
                 <>
                   {snapshot?.game && <OpenButton label={t.settings.openGameFolder} onClick={() => props.onOpenFolder("game")} />}
                   <Button size="sm" onClick={props.onChangeGame}>
-                    Change
+                    {t.common.change}
                   </Button>
                 </>
               }
@@ -58,7 +58,7 @@ export function Settings(props: SettingsProps) {
                 <>
                   {snapshot?.userDir && <OpenButton label={t.settings.openUserFolder} onClick={() => props.onOpenFolder("user")} />}
                   <Button size="sm" onClick={props.onChangeUser}>
-                    Change
+                    {t.common.change}
                   </Button>
                 </>
               }

@@ -13,6 +13,10 @@ fails when the version being tagged has no entry here.
 
 - A new app icon: the yellow bolt on a dark blue rounded tile. On the Mac it is sized to match other apps in the Dock.
 
+### Fixed
+
+- The Change buttons in Settings were still in English in other languages.
+
 ## [0.2.0] - 3 December 2026
 
 ### Added
