@@ -821,7 +821,7 @@ dependencies = [
 
 [[package]]
 name = "ctrl-cli"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "clap",
  "ctrl-core",
@@ -830,7 +830,7 @@ dependencies = [
 
 [[package]]
 name = "ctrl-companion"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "ctrl-core",
  "serde",
@@ -845,7 +845,7 @@ dependencies = [
 
 [[package]]
 name = "ctrl-core"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "base64 0.22.1",
  "dirs 6.0.0",

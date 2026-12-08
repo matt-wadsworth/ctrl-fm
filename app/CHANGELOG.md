@@ -9,6 +9,8 @@ fails when the version being tagged has no entry here.
 
 ## [Unreleased]
 
+## [0.2.1] - 8 December 2026
+
 ### Changed
 
 - A new version of the app is offered by a small button in the title bar, instead of a notice on Home.
@@ -41,6 +43,7 @@ First release.
 - Changelog tab showing what is new in each skin release.
 - The app keeps itself up to date.
 
-[Unreleased]: https://github.com/matt-wadsworth/ctrl-fm/compare/app-v0.2.0...HEAD
+[Unreleased]: https://github.com/matt-wadsworth/ctrl-fm/compare/app-v0.2.1...HEAD
+[0.2.1]: https://github.com/matt-wadsworth/ctrl-fm/compare/app-v0.2.0...app-v0.2.1
 [0.2.0]: https://github.com/matt-wadsworth/ctrl-fm/compare/app-v0.1.0...app-v0.2.0
 [0.1.0]: https://github.com/matt-wadsworth/ctrl-fm/releases/tag/app-v0.1.0
