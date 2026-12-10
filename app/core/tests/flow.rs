@@ -105,7 +105,7 @@ impl Fixture {
 
     fn record_baseline(&self, game_build: &str) {
         let baseline =
-            publish::record_baseline(&self.game.bundle_dir, PLATFORM, game_build, "ui-", &Default::default(), |_| {})
+            publish::record_baseline(&self.game.bundle_dir, PLATFORM, game_build, &["ui-"], &Default::default(), |_| {})
                 .unwrap();
         let path = self.root.join("baselines").join(game_build).join("win.json");
         util::write_atomic(&path, &serde_json::to_vec(&baseline).unwrap()).unwrap();
@@ -619,7 +619,7 @@ fn baseline_refuses_an_install_that_is_not_clean() {
     let manifest = fx.release("1.1.0");
     fx.install(&manifest).unwrap();
     let known = publish::known_patched(&manifest, PLATFORM);
-    let result = publish::record_baseline(&fx.game.bundle_dir, PLATFORM, "27.0.1", "ui-", &known, |_| {});
+    let result = publish::record_baseline(&fx.game.bundle_dir, PLATFORM, "27.0.1", &["ui-"], &known, |_| {});
     let message = result.unwrap_err().to_string();
     assert!(message.contains("not a clean game file"), "{message}");
 }

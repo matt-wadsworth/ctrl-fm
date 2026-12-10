@@ -37,9 +37,9 @@ param(
     [ValidateSet('Win', 'Mac')]
     [string]$Platform,
 
-    # Only bundles whose names start with this are hashed. Every bundle the
-    # skin patches so far is a UI bundle.
-    [string]$Prefix = 'ui-',
+    # Only bundles whose names start with one of these are hashed. The skin
+    # patches UI bundles and settings_assets_all.bundle.
+    [string[]]$Prefix = @('ui-', 'settings_'),
 
     # Replace an existing baseline for this build and platform.
     [switch]$Force
@@ -96,9 +96,11 @@ $arguments = @(
     '--bundle-dir', $bundleDir,
     '--game-build', $GameBuild,
     '--platform', $key,
-    '--prefix', $Prefix,
     '--out', $out
 )
+foreach ($p in $Prefix) {
+    $arguments += @('--prefix', $p)
+}
 # The published manifest lists every CTRL 27 hash, which lets the engine
 # refuse an install that is not clean.
 $published = Join-Path $RepoRoot 'channels/stable.json'

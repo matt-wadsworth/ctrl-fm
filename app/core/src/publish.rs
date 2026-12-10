@@ -32,7 +32,7 @@ pub struct BaselineFile {
     pub size: u64,
 }
 
-/// Hashes every bundle in `bundle_dir` whose name starts with `prefix`.
+/// Hashes every bundle in `bundle_dir` whose name starts with one of `prefixes`.
 ///
 /// `known_patched` holds hashes of CTRL's own files. Finding one means the
 /// install is not clean, and the baseline is refused: a baseline taken from
@@ -41,7 +41,7 @@ pub fn record_baseline(
     bundle_dir: &Path,
     platform: Platform,
     game_build: &str,
-    prefix: &str,
+    prefixes: &[&str],
     known_patched: &BTreeMap<String, String>,
     mut on_file: impl FnMut(&str),
 ) -> Result<Baseline> {
@@ -51,7 +51,7 @@ pub fn record_baseline(
     paths.sort();
     for path in paths {
         let name = util::file_name(&path);
-        if !path.is_file() || !manifest::is_bundle_name(&name) || !name.starts_with(prefix) {
+        if !path.is_file() || !manifest::is_bundle_name(&name) || !prefixes.iter().any(|p| name.starts_with(p)) {
             continue;
         }
         on_file(&name);
@@ -66,7 +66,8 @@ pub fn record_baseline(
     }
     if bundles.is_empty() {
         return Err(Error::other(format!(
-            "No bundles starting with '{prefix}' were found in {}.",
+            "No bundles starting with {} were found in {}.",
+            prefixes.iter().map(|p| format!("'{p}'")).collect::<Vec<_>>().join(" or "),
             bundle_dir.display()
         )));
     }

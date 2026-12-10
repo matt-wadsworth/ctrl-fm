@@ -119,9 +119,10 @@ enum Command {
         game_build: String,
         #[arg(long)]
         platform: String,
-        /// Only hash bundles whose names start with this.
-        #[arg(long, default_value = "ui-")]
-        prefix: String,
+        /// Only hash bundles whose names start with one of these. Repeat to
+        /// pass several.
+        #[arg(long, default_values_t = ["ui-".to_string(), "settings_".to_string()])]
+        prefix: Vec<String>,
         /// A manifest whose patched hashes mark an install as not clean.
         #[arg(long)]
         known: Option<PathBuf>,
@@ -478,7 +479,8 @@ fn run(command: Command) -> Result<()> {
                 }
                 None => BTreeMap::new(),
             };
-            let baseline = publish::record_baseline(&bundle_dir, platform, &game_build, &prefix, &known_patched, |name| {
+            let prefixes: Vec<&str> = prefix.iter().map(String::as_str).collect();
+            let baseline = publish::record_baseline(&bundle_dir, platform, &game_build, &prefixes, &known_patched, |name| {
                 eprintln!("  hashing {name}")
             })?;
             let mut bytes = serde_json::to_vec_pretty(&baseline).expect("baseline serialises");
