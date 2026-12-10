@@ -2,8 +2,12 @@
   "schema": 1,
   "gameBuild": "27.2.0",
   "platform": "win",
-  "recorded": "2026-12-09",
+  "recorded": "2026-12-10",
   "bundles": {
+    "settings_assets_all.bundle": {
+      "sha256": "f4f27693231922f31a571d99db4e69645e0bbccbdc4fcec57f0e3112d6a831fe",
+      "size": 13275
+    },
     "ui-backgrounds_assets_.bundle": {
       "sha256": "23a3d90f9fa1365708b04742ec949d1546025719ebdd8565a6c84fa428d3e5f1",
       "size": 40040699
