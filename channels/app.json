@@ -1,31 +1,31 @@
 {
-  "version": "0.2.1",
-  "notes": "### Changed\n\n- A new version of the app is offered by a small button in the title bar, instead of a notice on Home.\n- A new app icon: the yellow bolt on a dark blue rounded tile. On the Mac it is sized to match other apps in the Dock.\n\n### Fixed\n\n- The Change buttons in Settings were still in English in other languages.\n- The title bar no longer wraps onto two lines in longer languages when the window is narrow.\n\n**Windows:** download the `setup.exe`. **macOS:** download the `.dmg`. The app is not code signed, so both systems warn on first run: see the [first run steps](https://github.com/matt-wadsworth/ctrl-fm#first-run). If macOS says the app is damaged, it is not: run `xattr -cr \"/Applications/CTRL Companion.app\"` in Terminal, then open it again. Checksums are in `SHA256SUMS.txt`.",
-  "pub_date": "2026-12-08T12:48:40.681Z",
+  "version": "0.2.2",
+  "notes": "### Changed\n\n- The app now checks for updates at ctrlfm.app, the new home of CTRL.\n\n**Windows:** download the `setup.exe`. **macOS:** download the `.dmg`. The app is not code signed, so both systems warn on first run: see the [first run steps](https://github.com/matt-wadsworth/ctrl-fm#first-run). If macOS says the app is damaged, it is not: run `xattr -cr \"/Applications/CTRL Companion.app\"` in Terminal, then open it again. Checksums are in `SHA256SUMS.txt`.",
+  "pub_date": "2026-12-10T13:00:26.788Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTUGRYYkFOaXdQRGZONlY3YXgybk1QZU1BSG5yeWhPMDRrTUh5OVFPOTgyOG1PYVhxL0huYng5MkxmZEh3ZnovTjNLSW53ekhiaUoxTUpFODN0U3ZBNFgvOVRYbFUxWWc4PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2NzMzNzg2CWZpbGU6Q1RSTCBDb21wYW5pb25fMC4yLjFfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjAuMi4xCmVTaEpDbkhuVkNiRDRsU3h2RVhYZVIwOUZDc2tpakVjcEFWR3d4Skp0YnlTdWRlRThUMG9UKzNCNnZ4aVV0MG5Nd0t0OFZLcGNqR0dMWkpLSWFKV0NnPT0K",
-      "url": "https://github.com/matt-wadsworth/ctrl-fm/releases/download/app-v0.2.1/CTRL.Companion_0.2.1_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTUGRYYkFOaXdQRFhGelVZTVJKRm5Eb1dTZDhQMTNBWXVPLzBmYlJLd3lCTmZlaldLckdQWGhEb3V5eUZUUnFYSUJxV3RpSUhvL2ZwWkVDTkp4UHZ2bnVmbUgvSUwyVHdNPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2OTA3NTEzCWZpbGU6Q1RSTCBDb21wYW5pb25fMC4yLjJfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjAuMi4yCjFUOGErK1dHUFVxbmRXOWlYZXhjaUhNS3lCSmVJMi9Pdlg2OXEwbnFrRS9SVHlBRVRDS2ZYZzJhaitzNjZJSWwzdHd4M3BaYzl3eFErUmVlQlA5cER3PT0K",
+      "url": "https://github.com/matt-wadsworth/ctrl-fm/releases/download/app-v0.2.2/CTRL.Companion_0.2.2_x64-setup.exe"
     },
     "windows-x86_64-nsis": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTUGRYYkFOaXdQRGZONlY3YXgybk1QZU1BSG5yeWhPMDRrTUh5OVFPOTgyOG1PYVhxL0huYng5MkxmZEh3ZnovTjNLSW53ekhiaUoxTUpFODN0U3ZBNFgvOVRYbFUxWWc4PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2NzMzNzg2CWZpbGU6Q1RSTCBDb21wYW5pb25fMC4yLjFfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjAuMi4xCmVTaEpDbkhuVkNiRDRsU3h2RVhYZVIwOUZDc2tpakVjcEFWR3d4Skp0YnlTdWRlRThUMG9UKzNCNnZ4aVV0MG5Nd0t0OFZLcGNqR0dMWkpLSWFKV0NnPT0K",
-      "url": "https://github.com/matt-wadsworth/ctrl-fm/releases/download/app-v0.2.1/CTRL.Companion_0.2.1_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTUGRYYkFOaXdQRFhGelVZTVJKRm5Eb1dTZDhQMTNBWXVPLzBmYlJLd3lCTmZlaldLckdQWGhEb3V5eUZUUnFYSUJxV3RpSUhvL2ZwWkVDTkp4UHZ2bnVmbUgvSUwyVHdNPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2OTA3NTEzCWZpbGU6Q1RSTCBDb21wYW5pb25fMC4yLjJfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjAuMi4yCjFUOGErK1dHUFVxbmRXOWlYZXhjaUhNS3lCSmVJMi9Pdlg2OXEwbnFrRS9SVHlBRVRDS2ZYZzJhaitzNjZJSWwzdHd4M3BaYzl3eFErUmVlQlA5cER3PT0K",
+      "url": "https://github.com/matt-wadsworth/ctrl-fm/releases/download/app-v0.2.2/CTRL.Companion_0.2.2_x64-setup.exe"
     },
     "darwin-aarch64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTUGRYYkFOaXdQRGUvbUhmZUJxUnE2TzNJbXZkVVNvNy8vNzlIYU83YWVMUVY4c0swRnVKY3lyelp5YXpQVjRzSWRBVElUVTdMd0VJWVhOOFE2RUxUTEhLTW1yRW5YVWdRPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2NzM0MTE2CWZpbGU6Q1RSTCBDb21wYW5pb24uYXBwLnRhci5negl2ZXJzaW9uOjAuMi4xClJmUjBETlBSanZVQjZJem1ac1JSem1VVXhNZDVGSytCTjhXZXNnYXExTXd4Mm84WCtsQW8yN3lYbHpXcXBMOWNRc0VIOUpXamIwaHAwMmI5Z0Y0N0RRPT0K",
-      "url": "https://github.com/matt-wadsworth/ctrl-fm/releases/download/app-v0.2.1/CTRL.Companion_universal.app.tar.gz"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTUGRYYkFOaXdQRFlXN21yV0xIQ2NOdTF5SWZKak1EODVrM3ZLZHVsY2haZzNvc2VyZmJFRG1QYkZ0aGxwODV4d0txWmhGcy9SUy9ER2IxdGJHREUzWUlxRUVVOU9jVFFjPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2OTA3NjIwCWZpbGU6Q1RSTCBDb21wYW5pb24uYXBwLnRhci5negl2ZXJzaW9uOjAuMi4yCkhPWHE3Q0NxeC9PQjF6UksrWGw3eW1EcFV4Y3IxL0lQK21jWHVlQVQ2dzhYb2llR0hLSk5HdERCd1hpZTNkajdjMndwL3RLakF0R1FKOHo4MFk0a0RnPT0K",
+      "url": "https://github.com/matt-wadsworth/ctrl-fm/releases/download/app-v0.2.2/CTRL.Companion_universal.app.tar.gz"
     },
     "darwin-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTUGRYYkFOaXdQRGUvbUhmZUJxUnE2TzNJbXZkVVNvNy8vNzlIYU83YWVMUVY4c0swRnVKY3lyelp5YXpQVjRzSWRBVElUVTdMd0VJWVhOOFE2RUxUTEhLTW1yRW5YVWdRPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2NzM0MTE2CWZpbGU6Q1RSTCBDb21wYW5pb24uYXBwLnRhci5negl2ZXJzaW9uOjAuMi4xClJmUjBETlBSanZVQjZJem1ac1JSem1VVXhNZDVGSytCTjhXZXNnYXExTXd4Mm84WCtsQW8yN3lYbHpXcXBMOWNRc0VIOUpXamIwaHAwMmI5Z0Y0N0RRPT0K",
-      "url": "https://github.com/matt-wadsworth/ctrl-fm/releases/download/app-v0.2.1/CTRL.Companion_universal.app.tar.gz"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTUGRYYkFOaXdQRFlXN21yV0xIQ2NOdTF5SWZKak1EODVrM3ZLZHVsY2haZzNvc2VyZmJFRG1QYkZ0aGxwODV4d0txWmhGcy9SUy9ER2IxdGJHREUzWUlxRUVVOU9jVFFjPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2OTA3NjIwCWZpbGU6Q1RSTCBDb21wYW5pb24uYXBwLnRhci5negl2ZXJzaW9uOjAuMi4yCkhPWHE3Q0NxeC9PQjF6UksrWGw3eW1EcFV4Y3IxL0lQK21jWHVlQVQ2dzhYb2llR0hLSk5HdERCd1hpZTNkajdjMndwL3RLakF0R1FKOHo4MFk0a0RnPT0K",
+      "url": "https://github.com/matt-wadsworth/ctrl-fm/releases/download/app-v0.2.2/CTRL.Companion_universal.app.tar.gz"
     },
     "darwin-aarch64-app": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTUGRYYkFOaXdQRGUvbUhmZUJxUnE2TzNJbXZkVVNvNy8vNzlIYU83YWVMUVY4c0swRnVKY3lyelp5YXpQVjRzSWRBVElUVTdMd0VJWVhOOFE2RUxUTEhLTW1yRW5YVWdRPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2NzM0MTE2CWZpbGU6Q1RSTCBDb21wYW5pb24uYXBwLnRhci5negl2ZXJzaW9uOjAuMi4xClJmUjBETlBSanZVQjZJem1ac1JSem1VVXhNZDVGSytCTjhXZXNnYXExTXd4Mm84WCtsQW8yN3lYbHpXcXBMOWNRc0VIOUpXamIwaHAwMmI5Z0Y0N0RRPT0K",
-      "url": "https://github.com/matt-wadsworth/ctrl-fm/releases/download/app-v0.2.1/CTRL.Companion_universal.app.tar.gz"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTUGRYYkFOaXdQRFlXN21yV0xIQ2NOdTF5SWZKak1EODVrM3ZLZHVsY2haZzNvc2VyZmJFRG1QYkZ0aGxwODV4d0txWmhGcy9SUy9ER2IxdGJHREUzWUlxRUVVOU9jVFFjPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2OTA3NjIwCWZpbGU6Q1RSTCBDb21wYW5pb24uYXBwLnRhci5negl2ZXJzaW9uOjAuMi4yCkhPWHE3Q0NxeC9PQjF6UksrWGw3eW1EcFV4Y3IxL0lQK21jWHVlQVQ2dzhYb2llR0hLSk5HdERCd1hpZTNkajdjMndwL3RLakF0R1FKOHo4MFk0a0RnPT0K",
+      "url": "https://github.com/matt-wadsworth/ctrl-fm/releases/download/app-v0.2.2/CTRL.Companion_universal.app.tar.gz"
     },
     "darwin-x86_64-app": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTUGRYYkFOaXdQRGUvbUhmZUJxUnE2TzNJbXZkVVNvNy8vNzlIYU83YWVMUVY4c0swRnVKY3lyelp5YXpQVjRzSWRBVElUVTdMd0VJWVhOOFE2RUxUTEhLTW1yRW5YVWdRPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2NzM0MTE2CWZpbGU6Q1RSTCBDb21wYW5pb24uYXBwLnRhci5negl2ZXJzaW9uOjAuMi4xClJmUjBETlBSanZVQjZJem1ac1JSem1VVXhNZDVGSytCTjhXZXNnYXExTXd4Mm84WCtsQW8yN3lYbHpXcXBMOWNRc0VIOUpXamIwaHAwMmI5Z0Y0N0RRPT0K",
-      "url": "https://github.com/matt-wadsworth/ctrl-fm/releases/download/app-v0.2.1/CTRL.Companion_universal.app.tar.gz"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTUGRYYkFOaXdQRFlXN21yV0xIQ2NOdTF5SWZKak1EODVrM3ZLZHVsY2haZzNvc2VyZmJFRG1QYkZ0aGxwODV4d0txWmhGcy9SUy9ER2IxdGJHREUzWUlxRUVVOU9jVFFjPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2OTA3NjIwCWZpbGU6Q1RSTCBDb21wYW5pb24uYXBwLnRhci5negl2ZXJzaW9uOjAuMi4yCkhPWHE3Q0NxeC9PQjF6UksrWGw3eW1EcFV4Y3IxL0lQK21jWHVlQVQ2dzhYb2llR0hLSk5HdERCd1hpZTNkajdjMndwL3RLakF0R1FKOHo4MFk0a0RnPT0K",
+      "url": "https://github.com/matt-wadsworth/ctrl-fm/releases/download/app-v0.2.2/CTRL.Companion_universal.app.tar.gz"
     }
   }
 }
