@@ -2,8 +2,12 @@
   "schema": 1,
   "gameBuild": "27.2.0",
   "platform": "mac",
-  "recorded": "2026-12-09",
+  "recorded": "2026-12-10",
   "bundles": {
+    "settings_assets_all.bundle": {
+      "sha256": "e3f3984e2634a458c80f3b7de37173e64067ce491bf1be765694a869e8b548b6",
+      "size": 13275
+    },
     "ui-backgrounds_assets_.bundle": {
       "sha256": "5fdc56ab0e11da14e625e3e89fe39b7aa240613ea522a8bf68de93d61d7b095d",
       "size": 40040697
