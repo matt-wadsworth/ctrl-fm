@@ -9,6 +9,12 @@ fails when the version being tagged has no entry here.
 
 ## [Unreleased]
 
+## [0.2.2] - 10 December 2026
+
+### Changed
+
+- The app now checks for updates at ctrlfm.app, the new home of CTRL.
+
 ## [0.2.1] - 8 December 2026
 
 ### Changed
