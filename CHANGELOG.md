@@ -4,9 +4,30 @@ Notable changes to CTRL 27 are recorded here. The format follows [Keep a Changel
 
 ## [Unreleased]
 
+## 1.2.0 - 10 December 2026
+
+### Added
+
+- Fixture Art - Added artwork for 25 competitions that had none, including LaLiga, Serie A, Ligue 1, MLS and the FA Cup.
+- My Profile - Redesigned your manager profile to match the new staff profiles, with job history, scouting knowledge, tendencies and a career timeline.
+- Player Profile - Players without a squad number now show their club's kit behind them, and clicking a shirt number switches it to the kit.
+- Player Tooltip - Redesigned the player hover tooltip with a club colour header, attributes, recent form and stats.
+- Portal - Rebuilt the Overview as tiles, with a next match block showing competition artwork and facts about your opponent, plus pre-season and end-of-season views.
+- Processing - Redesigned the Processing panel as a full-screen view with the next match, a seven-day calendar and news.
+- Scout Reports - Redesigned the Recommended Players card view.
+- Staff Profile - Redesigned the staff Overview in the style of Player Profiles, with a club colour header, job history, attributes, tendencies and a career timeline.
+- Training - Added Tactical Effectiveness gauges to Tactical Understanding sessions.
+
 ### Changed
 
+- Club Overview - Tidied the layout, and Honours now shows trophy cards with win counts and years.
 - Holiday Options - Removed the background fill from option rows.
+- Recruitment - Restyled the position pitches, with selected positions highlighted in yellow.
+
+### Fixed
+
+- Calendar - Goals and events in the fixture details panel now sit evenly either side of the divider.
+- Database IDs - Restored database IDs on Player Profiles and competition Overviews, and added them to Club Overview. Double-click an ID, then press Ctrl+C (Cmd+C on Mac) to copy it.
 
 ## 1.1.0 - 28 November 2026
 
