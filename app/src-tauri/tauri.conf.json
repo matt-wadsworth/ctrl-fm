@@ -64,7 +64,7 @@
     "updater": {
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDBEMEYyQzM2QzA3Njc1OEYKUldTUGRYYkFOaXdQRFhOQkViTjJSa3MyTEw5ZlgvT1RsRTFUN1BVc1NUbzQwSVpTcGdrOVdDU3UK",
       "endpoints": [
-        "https://ctrl.mw90.xyz/channels/app.json",
+        "https://ctrlfm.app/channels/app.json",
         "https://raw.githubusercontent.com/matt-wadsworth/ctrl-fm/main/channels/app.json"
       ]
     }

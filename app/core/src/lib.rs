@@ -32,7 +32,7 @@ pub const SKIN_FOLDER: &str = "ctrl-27";
 
 /// Where the app reads the stable channel from. This address belongs to the
 /// project, so the files behind it can move without stranding installed apps.
-pub const DEFAULT_MANIFEST_URL: &str = "https://ctrl.mw90.xyz/channels/stable.json";
+pub const DEFAULT_MANIFEST_URL: &str = "https://ctrlfm.app/channels/stable.json";
 
 /// Tried when the address above cannot be read or fails its checks. Read as a
 /// plain file so the GitHub API and its anonymous rate limit are never
