@@ -280,8 +280,16 @@ fn fetch_one(source: &str, keys: &[VerifyingKey]) -> Result<(Manifest, Vec<u8>, 
 /// Fetches and verifies the manifest, and keeps a copy for offline use.
 pub fn fetch_and_cache(dirs: &AppDirs, source: &str, keys: &[VerifyingKey]) -> Result<Manifest> {
     let (manifest, bytes, signature) = fetch(source, keys)?;
-    let _ = util::write_atomic(&dirs.manifest_cache(), &bytes);
-    let _ = util::write_atomic(&dirs.manifest_cache_sig(), signature.as_bytes());
+    // Avoid two disk flushes on an unchanged release. Check both files so
+    // a refresh also repairs an incomplete or damaged offline cache.
+    for (path, data) in [
+        (dirs.manifest_cache(), bytes.as_slice()),
+        (dirs.manifest_cache_sig(), signature.as_bytes()),
+    ] {
+        if fs::read(&path).ok().as_deref() != Some(data) {
+            let _ = util::write_atomic(&path, data);
+        }
+    }
     Ok(manifest)
 }
 

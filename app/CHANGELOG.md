@@ -9,6 +9,10 @@ fails when the version being tagged has no entry here.
 
 ## [Unreleased]
 
+### Changed
+
+- Update checks reuse connections, skip rewriting unchanged release information and move on to the fallback sooner when a request stalls.
+
 ## [0.2.2] - 10 December 2026
 
 ### Changed

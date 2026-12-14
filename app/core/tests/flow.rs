@@ -680,6 +680,22 @@ fn signed_manifest_round_trips_through_files() {
     assert_eq!(fetched, manifest);
     assert_eq!(manifest::load_cached(&fx.dirs, &keys).unwrap(), manifest);
 
+    // Backdate the cache to detect rewrites even on coarse filesystem clocks.
+    let cached = fx.dirs.manifest_cache();
+    let sig = fx.dirs.manifest_cache_sig();
+    for file in [&cached, &sig] {
+        fs::File::options().write(true).open(file).unwrap()
+            .set_modified(std::time::UNIX_EPOCH).unwrap();
+    }
+    manifest::fetch_and_cache(&fx.dirs, &source, &keys).unwrap();
+    for file in [&cached, &sig] {
+        assert_eq!(fs::metadata(file).unwrap().modified().unwrap(), std::time::UNIX_EPOCH);
+    }
+    fs::write(&sig, b"broken").unwrap();
+    assert!(manifest::load_cached(&fx.dirs, &keys).is_err());
+    manifest::fetch_and_cache(&fx.dirs, &source, &keys).unwrap();
+    assert_eq!(manifest::load_cached(&fx.dirs, &keys).unwrap(), manifest);
+
     // The app's own key did not sign this, so the app would refuse it.
     assert!(matches!(
         manifest::fetch(&source, &manifest::trusted_keys()),

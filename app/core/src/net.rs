@@ -8,6 +8,7 @@
 use std::fs::{self, File};
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
+use std::sync::OnceLock;
 use std::time::Duration;
 
 use sha2::{Digest, Sha256};
@@ -31,12 +32,16 @@ fn local_path(source: &str) -> PathBuf {
     PathBuf::from(trimmed)
 }
 
-fn agent() -> ureq::Agent {
-    ureq::AgentBuilder::new()
-        .timeout_connect(Duration::from_secs(15))
-        .timeout_read(Duration::from_secs(60))
-        .user_agent(concat!("ctrl-companion/", env!("CARGO_PKG_VERSION")))
-        .build()
+fn agent() -> &'static ureq::Agent {
+    // Keep the connection pool across the manifest, signature and asset requests.
+    static AGENT: OnceLock<ureq::Agent> = OnceLock::new();
+    AGENT.get_or_init(|| {
+        ureq::AgentBuilder::new()
+            .timeout_connect(Duration::from_secs(15))
+            .timeout_read(Duration::from_secs(60))
+            .user_agent(concat!("ctrl-companion/", env!("CARGO_PKG_VERSION")))
+            .build()
+    })
 }
 
 fn network_error(error: ureq::Error) -> Error {
@@ -52,7 +57,13 @@ pub fn read(source: &str) -> Result<Vec<u8>> {
         let path = local_path(source);
         return fs::read(&path).ctx(|| format!("Could not read {}", path.display()));
     }
-    let response = agent().get(source).call().map_err(network_error)?;
+    // A stalled update check should move on to the fallback promptly.
+    // Large asset downloads keep their separate idle timeout.
+    let response = agent()
+        .get(source)
+        .timeout(Duration::from_secs(15))
+        .call()
+        .map_err(network_error)?;
     let mut bytes = Vec::new();
     response
         .into_reader()
@@ -145,5 +156,37 @@ pub fn download(
             let _ = fs::remove_file(&part);
             Err(error)
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::io::{BufRead, BufReader};
+    use std::net::TcpListener;
+
+    #[test]
+    fn reads_manifest_and_signature_on_one_connection() {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let url = format!("http://{}/stable.json", listener.local_addr().unwrap());
+        let server = std::thread::spawn(move || {
+            let (socket, _) = listener.accept().unwrap();
+            drop(listener);
+            socket.set_read_timeout(Some(Duration::from_secs(5))).unwrap();
+            let mut reader = BufReader::new(socket);
+            for body in ["json", "sign"] {
+                loop {
+                    let mut line = String::new();
+                    assert_ne!(reader.read_line(&mut line).unwrap(), 0);
+                    if line == "\r\n" {
+                        break;
+                    }
+                }
+                write!(reader.get_mut(), "HTTP/1.1 200 OK\r\nContent-Length: 4\r\n\r\n{body}").unwrap();
+            }
+        });
+        assert_eq!(read(&url).unwrap(), b"json");
+        assert_eq!(read(&format!("{url}.sig")).unwrap(), b"sign");
+        server.join().unwrap();
     }
 }
