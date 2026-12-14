@@ -11,6 +11,7 @@ fails when the version being tagged has no entry here.
 
 ### Changed
 
+- The first game file scan checks up to three bundles at once. Cancelling during a scan now stops partway through large files.
 - Update checks reuse connections, skip rewriting unchanged release information and move on to the fallback sooner when a request stalls.
 - Companion skips a second read of verified game bundles when refreshing after an install or restore.
 - Skin files are hashed as they unpack, and you can cancel during extraction.

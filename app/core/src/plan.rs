@@ -4,12 +4,14 @@
 
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::sync::Mutex;
+use std::thread;
 
 use serde::Serialize;
 
 use crate::discover::GameInstall;
 use crate::error::Result;
-use crate::manifest::Manifest;
+use crate::manifest::{Bundle, Manifest};
 use crate::report::{Context, Meter, Step};
 use crate::state::{HashCache, State};
 use crate::{util, Error, SKIN_FOLDER};
@@ -101,6 +103,77 @@ pub fn skin_dir(user_dir: &Path) -> PathBuf {
     user_dir.join("skins").join(SKIN_FOLDER)
 }
 
+/// Keep the output in manifest order, but start the largest uncached files
+/// first so they can overlap with the rest of the scan.
+fn scan_bundles(
+    ctx: &Context<'_>,
+    dir: &Path,
+    bundles: &[Bundle],
+    cache: &mut HashCache,
+) -> Result<Vec<Option<String>>> {
+    let mut hashes = vec![None; bundles.len()];
+    let mut pending = Vec::new();
+    for (bundle, slot) in bundles.iter().zip(&mut hashes) {
+        if ctx.cancelled() {
+            return Err(Error::Cancelled);
+        }
+        let path = dir.join(&bundle.name);
+        let Ok(meta) = fs::metadata(&path) else {
+            continue;
+        };
+        if !meta.is_file() {
+            continue;
+        }
+        *slot = cache.cached(&path, &meta);
+        if slot.is_none() {
+            pending.push((path, meta, &bundle.name, slot));
+        }
+    }
+    if pending.is_empty() {
+        return Ok(hashes);
+    }
+
+    pending.sort_unstable_by_key(|(_, meta, ..)| std::cmp::Reverse(meta.len()));
+    let total = pending.iter().map(|(_, meta, ..)| meta.len()).sum();
+    let meter = Mutex::new(Meter::new(ctx, Step::Checking, 0.0, 100.0, total, true));
+    // Bound simultaneous disk reads and 1 MiB hash buffers, even on many-core CPUs.
+    let workers = thread::available_parallelism()
+        .map_or(1, |n| n.get())
+        .min(3)
+        .min(pending.len());
+    let queue = Mutex::new(pending.iter_mut());
+    let scan = || -> Result<()> {
+        loop {
+            let next = queue.lock().unwrap().next();
+            let Some((path, _, name, slot)) = next else {
+                return Ok(());
+            };
+            **slot = Some(util::sha256_file_cancellable(
+                path,
+                |bytes| meter.lock().unwrap().add(bytes, name),
+                || ctx.cancelled(),
+            )?);
+        }
+    };
+    thread::scope(|scope| -> Result<()> {
+        // The caller also drains the queue if a helper cannot be started.
+        let helpers: Vec<_> = (1..workers)
+            .filter_map(|_| thread::Builder::new().spawn_scoped(scope, scan).ok())
+            .collect();
+        scan()?;
+        for helper in helpers {
+            helper.join().unwrap()?;
+        }
+        Ok(())
+    })?;
+    for (path, meta, _, slot) in pending {
+        if let Some(hash) = slot {
+            cache.record(&path, &meta, hash);
+        }
+    }
+    Ok(hashes)
+}
+
 /// Hashes the files on disk and works out what an install would do.
 pub fn build(
     ctx: &Context<'_>,
@@ -114,21 +187,12 @@ pub fn build(
         .platform(ctx.platform)
         .ok_or_else(|| Error::PlatformNotReleased(ctx.platform.label().to_string()))?;
 
-    let total: u64 = release
-        .bundles
-        .iter()
-        .filter_map(|b| fs::metadata(game.bundle_dir.join(&b.name)).ok())
-        .map(|meta| meta.len())
-        .sum();
-    let mut meter = Meter::new(ctx, Step::Checking, 0.0, 100.0, total, true);
-
+    let hashes = scan_bundles(ctx, &game.bundle_dir, &release.bundles, cache)?;
     let mut bundles = Vec::with_capacity(release.bundles.len());
-    for bundle in &release.bundles {
+    for (bundle, on_disk) in release.bundles.iter().zip(hashes) {
         if ctx.cancelled() {
             return Err(Error::Cancelled);
         }
-        let path = game.bundle_dir.join(&bundle.name);
-        let on_disk = cache.sha256(&path, |bytes| meter.add(bytes, &bundle.name))?;
         let status = match on_disk.as_deref() {
             None => BundleStatus::Missing,
             Some(hash) if hash == bundle.patched => BundleStatus::Installed,

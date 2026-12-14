@@ -135,24 +135,31 @@ impl HashCache {
         if !meta.is_file() {
             return Ok(None);
         }
-        let key = path.to_string_lossy().into_owned();
-        let modified = modified_nanos(&meta);
-        if let Some(entry) = self.entries.get(&key) {
-            if entry.size == meta.len() && entry.modified == modified && modified != 0 {
-                return Ok(Some(entry.sha256.clone()));
-            }
+        if let Some(hash) = self.cached(path, &meta) {
+            return Ok(Some(hash));
         }
         let sha256 = util::sha256_file(path, on_bytes)?;
+        self.record(path, &meta, &sha256);
+        Ok(Some(sha256))
+    }
+
+    pub(crate) fn cached(&self, path: &Path, meta: &fs::Metadata) -> Option<String> {
+        let entry = self.entries.get(path.to_string_lossy().as_ref())?;
+        let modified = modified_nanos(meta);
+        (entry.size == meta.len() && entry.modified == modified && modified != 0)
+            .then(|| entry.sha256.clone())
+    }
+
+    pub(crate) fn record(&mut self, path: &Path, meta: &fs::Metadata, sha256: &str) {
         self.entries.insert(
-            key,
+            path.to_string_lossy().into_owned(),
             CacheEntry {
                 size: meta.len(),
-                modified,
-                sha256: sha256.clone(),
+                modified: modified_nanos(meta),
+                sha256: sha256.to_owned(),
             },
         );
         self.dirty = true;
-        Ok(Some(sha256))
     }
 
     /// Record the verified sibling's metadata before it is renamed. Save
@@ -160,15 +167,7 @@ impl HashCache {
     pub(crate) fn stage_verified(&mut self, staged: &Path, target: &Path, sha256: &str) {
         self.forget(target);
         if let Ok(meta) = fs::metadata(staged) {
-            self.entries.insert(
-                target.to_string_lossy().into_owned(),
-                CacheEntry {
-                    size: meta.len(),
-                    modified: modified_nanos(&meta),
-                    sha256: sha256.to_owned(),
-                },
-            );
-            self.dirty = true;
+            self.record(target, &meta, sha256);
         }
     }
 

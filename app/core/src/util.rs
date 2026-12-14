@@ -18,11 +18,22 @@ pub fn sha256_bytes(bytes: &[u8]) -> String {
 }
 
 /// SHA-256 of a file. `on_bytes` is called with the size of each chunk read.
-pub fn sha256_file(path: &Path, mut on_bytes: impl FnMut(u64)) -> Result<String> {
+pub fn sha256_file(path: &Path, on_bytes: impl FnMut(u64)) -> Result<String> {
+    sha256_file_cancellable(path, on_bytes, || false)
+}
+
+pub(crate) fn sha256_file_cancellable(
+    path: &Path,
+    mut on_bytes: impl FnMut(u64),
+    cancelled: impl Fn() -> bool,
+) -> Result<String> {
     let mut file = File::open(path).ctx(|| format!("Could not open {}", path.display()))?;
     let mut hasher = Sha256::new();
     let mut buffer = vec![0u8; CHUNK];
     loop {
+        if cancelled() {
+            return Err(Error::Cancelled);
+        }
         let read = file
             .read(&mut buffer)
             .ctx(|| format!("Could not read {}", path.display()))?;

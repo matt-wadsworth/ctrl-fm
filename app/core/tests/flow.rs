@@ -214,6 +214,43 @@ impl Fixture {
 }
 
 #[test]
+fn partial_scan_counts_only_uncached_bytes_and_preserves_order() {
+    use ctrl_core::report::{Progress, Step};
+    use std::sync::Mutex;
+
+    #[derive(Default)]
+    struct Scan(Mutex<Vec<Progress>>);
+    impl Reporter for Scan {
+        fn progress(&self, progress: &Progress) {
+            if progress.step == Step::Checking {
+                self.0.lock().unwrap().push(progress.clone());
+            }
+        }
+    }
+
+    let fx = Fixture::new();
+    let manifest = fx.release("1.1.0");
+    let before = fx.snapshot(&manifest);
+    let changed = &before.bundles[1].name;
+    fs::write(fx.bundle(changed), b"edited").unwrap();
+    fs::remove_file(fx.bundle(&before.bundles[2].name)).unwrap();
+    let reporter = Scan::default();
+    let after = status::snapshot(
+        &fx.ctx(&reporter),
+        ManifestSource { manifest: Some(&manifest), error: None, stale: false },
+    ).unwrap();
+    for (old, new) in before.bundles.iter().zip(&after.bundles) {
+        assert_eq!(old.name, new.name);
+    }
+    assert_eq!(after.bundles[0].status, BundleStatus::Original);
+    assert_eq!(after.bundles[1].status, BundleStatus::Unknown);
+    assert_eq!(after.bundles[2].status, BundleStatus::Missing);
+    let events = reporter.0.lock().unwrap();
+    assert_eq!(events.last().unwrap().percent, 100.0);
+    assert_eq!(&events.last().unwrap().detail, changed);
+}
+
+#[test]
 fn refresh_reuses_verified_bundles_but_rechecks_edits() {
     let fx = Fixture::new();
     let manifest = fx.release("1.1.0");
@@ -526,6 +563,36 @@ impl Reporter for CancelAt {
     fn cancelled(&self) -> bool {
         self.hit.load(Ordering::SeqCst)
     }
+}
+
+#[test]
+fn cancelling_mid_bundle_does_not_cache_a_partial_hash() {
+    use ctrl_core::report::{Progress, Step};
+
+    struct StopAfterChunk(AtomicBool);
+    impl Reporter for StopAfterChunk {
+        fn progress(&self, progress: &Progress) {
+            if progress.step == Step::Checking && progress.percent > 0.0 {
+                assert!(progress.percent < 100.0);
+                self.0.store(true, Ordering::SeqCst);
+            }
+        }
+        fn cancelled(&self) -> bool {
+            self.0.load(Ordering::SeqCst)
+        }
+    }
+
+    let fx = Fixture::new();
+    let manifest = fx.release("1.1.0");
+    fx.snapshot(&manifest);
+    let bytes = vec![9; 4 * 1024 * 1024];
+    fs::write(fx.bundle(BUNDLES[0]), &bytes).unwrap();
+    let reporter = StopAfterChunk(AtomicBool::new(false));
+    let result = apply::install(&fx.ctx(&reporter), &manifest, &fx.game, &fx.user_dir, InstallOptions::default());
+    assert!(matches!(result, Err(Error::Cancelled)));
+    let snapshot = fx.snapshot(&manifest);
+    let bundle = snapshot.bundles.iter().find(|b| b.name == BUNDLES[0]).unwrap();
+    assert_eq!(bundle.on_disk, Some(util::sha256_bytes(&bytes)));
 }
 
 #[test]
