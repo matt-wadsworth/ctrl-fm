@@ -529,6 +529,40 @@ impl Reporter for CancelAt {
 }
 
 #[test]
+fn cancelling_during_extraction_cleans_up_and_allows_retry() {
+    struct CancelDuringExtraction(PathBuf, u64);
+    impl Reporter for CancelDuringExtraction {
+        fn cancelled(&self) -> bool {
+            self.0.metadata().is_ok_and(|meta| meta.len() > 0 && meta.len() < self.1)
+        }
+    }
+
+    let fx = Fixture::new();
+    fx.stage("1.1.0", "1.1.0", &BUNDLES);
+    let content = vec![37; 800_000];
+    fs::write(fx.dist("1.1.0").join("win/skin/ctrl-27/large.bin"), &content).unwrap();
+    let manifest = fx.manifest("1.1.0", None).0;
+    let staged = util::with_suffix(&fx.skin_dir(), NEW).join("large.bin");
+    let reporter = CancelDuringExtraction(staged, content.len() as u64);
+    let result = apply::install(
+        &fx.ctx(&reporter),
+        &manifest,
+        &fx.game,
+        &fx.user_dir,
+        InstallOptions::default(),
+    );
+    assert!(matches!(result, Err(Error::Cancelled)));
+    assert!(fx.leftovers().is_empty());
+    assert!(!fx.skin_dir().exists());
+    for name in BUNDLES {
+        assert_eq!(fx.read_bundle(name), original(name));
+    }
+    fx.install(&manifest).unwrap();
+    assert_eq!(fs::read(fx.skin_dir().join("large.bin")).unwrap(), content);
+    assert_eq!(fx.snapshot(&manifest).home, HomeState::UpToDate);
+}
+
+#[test]
 fn cancelling_before_the_swap_changes_nothing() {
     use ctrl_core::report::Step;
     for step in [Step::Downloading, Step::BackingUp, Step::Staging] {

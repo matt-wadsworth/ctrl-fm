@@ -2,10 +2,11 @@
 //! plan says which files differ, and only those are touched.
 
 use std::fs::{self, File};
-use std::io;
+use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 
 use serde::Serialize;
+use sha2::{Digest, Sha256};
 
 use crate::discover::GameInstall;
 use crate::error::{Error, IoContext, Result};
@@ -267,7 +268,7 @@ pub fn install(
             meter.note("skin folder");
             util::remove_dir_retry(&skin_new)?;
             util::remove_dir_retry(&skin_old)?;
-            skin_files = extract_skin(&skin_zip, &skin_new)?;
+            skin_files = extract_skin_cancellable(&skin_zip, &skin_new, || ctx.cancelled())?;
         }
         if ctx.cancelled() {
             return Err(Error::Cancelled);
@@ -473,12 +474,19 @@ pub fn prune_backups(ctx: &Context<'_>, manifest: &Manifest, state: &State) {
 /// Unpacks the skin archive into `dest` and returns what was written. The
 /// archive may hold the files at its root or inside a `ctrl-27` folder.
 pub fn extract_skin(zip_path: &Path, dest: &Path) -> Result<Vec<PlacedFile>> {
+    extract_skin_cancellable(zip_path, dest, || false)
+}
+
+fn extract_skin_cancellable(zip_path: &Path, dest: &Path, cancelled: impl Fn() -> bool) -> Result<Vec<PlacedFile>> {
     let bad = |message: String| Error::Manifest(format!("skin archive: {message}"));
     let file = File::open(zip_path).ctx(|| format!("Could not open {}", zip_path.display()))?;
     let mut archive = zip::ZipArchive::new(file).map_err(|e| bad(e.to_string()))?;
 
     let mut names: Vec<(usize, PathBuf)> = Vec::new();
     for index in 0..archive.len() {
+        if cancelled() {
+            return Err(Error::Cancelled);
+        }
         let entry = archive.by_index(index).map_err(|e| bad(e.to_string()))?;
         if entry.is_dir() {
             continue;
@@ -496,6 +504,7 @@ pub fn extract_skin(zip_path: &Path, dest: &Path) -> Result<Vec<PlacedFile>> {
 
     fs::create_dir_all(dest).ctx(|| format!("Could not create {}", dest.display()))?;
     let mut placed = Vec::with_capacity(names.len());
+    let mut buffer = vec![0u8; 256 * 1024];
     for (index, path) in names {
         let relative = if wrapped {
             path.strip_prefix(SKIN_FOLDER).expect("checked above").to_path_buf()
@@ -508,12 +517,22 @@ pub fn extract_skin(zip_path: &Path, dest: &Path) -> Result<Vec<PlacedFile>> {
         }
         let mut entry = archive.by_index(index).map_err(|e| bad(e.to_string()))?;
         let mut out = File::create(&target).ctx(|| format!("Could not create {}", target.display()))?;
-        io::copy(&mut entry, &mut out).ctx(|| format!("Could not write {}", target.display()))?;
+        let mut hasher = Sha256::new();
+        loop {
+            if cancelled() {
+                return Err(Error::Cancelled);
+            }
+            let count = entry.read(&mut buffer).ctx(|| format!("Could not unpack {}", relative.display()))?;
+            if count == 0 {
+                break;
+            }
+            out.write_all(&buffer[..count]).ctx(|| format!("Could not write {}", target.display()))?;
+            hasher.update(&buffer[..count]);
+        }
         out.sync_all().ctx(|| format!("Could not finish writing {}", target.display()))?;
-        drop(out);
         placed.push(PlacedFile {
             path: relative.to_string_lossy().replace('\\', "/"),
-            sha256: util::sha256_file(&target, |_| {})?,
+            sha256: hex::encode(hasher.finalize()),
         });
     }
     if !dest.join("skin.json").is_file() {
