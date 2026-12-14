@@ -214,6 +214,34 @@ impl Fixture {
 }
 
 #[test]
+fn refresh_reuses_verified_bundles_but_rechecks_edits() {
+    let fx = Fixture::new();
+    let manifest = fx.release("1.1.0");
+    fx.install(&manifest).unwrap();
+    let check_cached = || {
+        let mut cache = ctrl_core::state::HashCache::load(&fx.dirs);
+        for name in BUNDLES {
+            let hash = cache.sha256(&fx.bundle(name), |_| panic!("reread {name}")).unwrap();
+            assert_eq!(hash, Some(util::sha256_bytes(&fx.read_bundle(name))));
+        }
+    };
+    check_cached();
+    restore::restore(&fx.ctx(&Silent), &fx.game, Some(&manifest)).unwrap();
+    check_cached();
+
+    let path = fx.bundle(BUNDLES[0]);
+    let edited = vec![42; fx.read_bundle(BUNDLES[0]).len()];
+    fs::write(&path, &edited).unwrap();
+    fs::File::options().write(true).open(&path).unwrap()
+        .set_modified(std::time::UNIX_EPOCH + std::time::Duration::from_secs(1234)).unwrap();
+    let mut cache = ctrl_core::state::HashCache::load(&fx.dirs);
+    let mut read = 0;
+    let hash = cache.sha256(&path, |bytes| read += bytes).unwrap();
+    assert_eq!(read, edited.len() as u64);
+    assert_eq!(hash, Some(util::sha256_bytes(&edited)));
+}
+
+#[test]
 fn fresh_install_then_second_run_is_a_no_op() {
     let fx = Fixture::new();
     let manifest = fx.release("1.1.0");

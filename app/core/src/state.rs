@@ -102,6 +102,14 @@ struct CacheEntry {
     sha256: String,
 }
 
+fn modified_nanos(meta: &fs::Metadata) -> u128 {
+    meta.modified()
+        .ok()
+        .and_then(|time| time.duration_since(UNIX_EPOCH).ok())
+        .map(|d| d.as_nanos())
+        .unwrap_or(0)
+}
+
 impl HashCache {
     pub fn load(dirs: &AppDirs) -> Self {
         fs::read(dirs.hash_cache_file())
@@ -128,12 +136,7 @@ impl HashCache {
             return Ok(None);
         }
         let key = path.to_string_lossy().into_owned();
-        let modified = meta
-            .modified()
-            .ok()
-            .and_then(|time| time.duration_since(UNIX_EPOCH).ok())
-            .map(|d| d.as_nanos())
-            .unwrap_or(0);
+        let modified = modified_nanos(&meta);
         if let Some(entry) = self.entries.get(&key) {
             if entry.size == meta.len() && entry.modified == modified && modified != 0 {
                 return Ok(Some(entry.sha256.clone()));
@@ -150,6 +153,23 @@ impl HashCache {
         );
         self.dirty = true;
         Ok(Some(sha256))
+    }
+
+    /// Record the verified sibling's metadata before it is renamed. Save
+    /// the cache only after commit. Any later edit still misses the cache.
+    pub(crate) fn stage_verified(&mut self, staged: &Path, target: &Path, sha256: &str) {
+        self.forget(target);
+        if let Ok(meta) = fs::metadata(staged) {
+            self.entries.insert(
+                target.to_string_lossy().into_owned(),
+                CacheEntry {
+                    size: meta.len(),
+                    modified: modified_nanos(&meta),
+                    sha256: sha256.to_owned(),
+                },
+            );
+            self.dirty = true;
+        }
     }
 
     pub fn forget(&mut self, path: &Path) {

@@ -246,7 +246,8 @@ pub fn install(
         let mut meter = Meter::new(ctx, Step::Staging, 80.0, 92.0, total, true);
         for job in &jobs {
             let name = &job.bundle.name;
-            let beside = util::with_suffix(&game.bundle_dir.join(name), NEW);
+            let target = game.bundle_dir.join(name);
+            let beside = util::with_suffix(&target, NEW);
             util::copy_verified(
                 &job.staged,
                 &beside,
@@ -260,6 +261,7 @@ pub fn install(
                 }
                 other => other,
             })?;
+            cache.stage_verified(&beside, &target, &job.bundle.patched);
         }
         if replace_skin {
             meter.note("skin folder");
@@ -298,7 +300,6 @@ pub fn install(
             let target = game.bundle_dir.join(&job.bundle.name);
             util::rename_retry(&target, &util::with_suffix(&target, OLD))?;
             util::rename_retry(&util::with_suffix(&target, NEW), &target)?;
-            cache.forget(&target);
             let percent = 92.0 + 5.0 * ((index + 1) as f32 / jobs.len().max(1) as f32);
             ctx.progress(Step::Swapping, &job.bundle.name, percent, false);
         }
@@ -316,6 +317,9 @@ pub fn install(
     if let Err(error) = swapped {
         ctx.log(format!("Swap failed: {error}. Rolling back."));
         let rolled_back = journal.roll_back(&|line| ctx.log(line));
+        for job in &jobs {
+            cache.forget(&game.bundle_dir.join(&job.bundle.name));
+        }
         cache.save(dirs);
         if rolled_back.is_ok() {
             Journal::clear(dirs);

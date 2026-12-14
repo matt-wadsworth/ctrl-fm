@@ -113,8 +113,8 @@ pub fn restore(ctx: &Context<'_>, game: &GameInstall, manifest: Option<&Manifest
             |bytes| meter.add(bytes, &target.name),
             || false,
         )?;
+        cache.stage_verified(&beside, &path, &hash);
         util::rename_retry(&beside, &path)?;
-        cache.forget(&path);
         ctx.log(format!("Restored {}", target.name));
         report.restored.push(target.name);
     }
