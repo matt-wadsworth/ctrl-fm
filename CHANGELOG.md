@@ -4,6 +4,23 @@ Notable changes to CTRL 27 are recorded here. The format follows [Keep a Changel
 
 ## [Unreleased]
 
+## 1.2.1 - 15 December 2026
+
+### Added
+
+- Fixture Art - Added artwork for 12 more competitions.
+
+### Changed
+
+- Checkboxes - Made empty checkboxes easier to see.
+
+### Fixed
+
+- Portal - Fixed empty gaps in the Overview when your league has finished but you still have a match to play, such as a UEFA Super Cup.
+- Portal - Fixed competition names being cut off above the league table, both at Large scaling and in the end-of-season view, which now uses a dropdown.
+- Portal - Fixed the club name and league overlapping other details in the pre-season and end-of-season headers in languages with longer labels.
+- Portal - Upcoming Fixtures is now hidden when there are none to show.
+
 ## 1.2.0 - 10 December 2026
 
 ### Added

@@ -2,20 +2,20 @@
   "schema": 1,
   "channel": "stable",
   "skin": {
-    "version": "1.2.0",
-    "date": "2026-12-10",
-    "notes": "https://github.com/matt-wadsworth/ctrl-fm/releases/tag/v1.2.0",
+    "version": "1.2.1",
+    "date": "2026-12-15",
+    "notes": "https://github.com/matt-wadsworth/ctrl-fm/releases/tag/v1.2.1",
     "minApp": "0.1.0",
     "folder": {
-      "url": "https://github.com/matt-wadsworth/ctrl-fm/releases/download/files-1.2.0/ctrl-27-skin-1.2.0.zip",
-      "sha256": "023794a851c879d372cbb3dca4bfc285310c3e4ee914cf7047f12b492b6e5ff1",
-      "size": 8370253
+      "url": "https://github.com/matt-wadsworth/ctrl-fm/releases/download/files-1.2.1/ctrl-27-skin-1.2.1.zip",
+      "sha256": "690a4c2ab2e60ad7fc43d70a6f5ef50d886b7b18678e5d453d52e388270fa478",
+      "size": 10942293
     }
   },
   "platforms": {
     "mac": {
       "gameBuilds": [
-        "27.2.0"
+        "27.2.1"
       ],
       "bundles": [
         {
@@ -50,9 +50,9 @@
           "original": [
             "2f2c3172565aeaa35397985ae643d87ffd37601fe90cf53769eaa1bb6a467825"
           ],
-          "patched": "7c95ed51e566975a1f26e7d25dc1d60782509d183e0790f533b66e31c1e3f60e",
-          "size": 147756,
-          "url": "https://github.com/matt-wadsworth/ctrl-fm/releases/download/files-1.2.0/mac-ui-datacollections_assets_all.bundle"
+          "patched": "35613f0560fd74f0915392a5f0a13910baaaf90e9977e797d5c7eafeaf7950c7",
+          "size": 148031,
+          "url": "https://github.com/matt-wadsworth/ctrl-fm/releases/download/files-1.2.1/mac-ui-datacollections_assets_all.bundle"
         },
         {
           "name": "ui-icons_assets_common.bundle",
@@ -156,11 +156,11 @@
         {
           "name": "ui-visualtreeassets_assets_gameworldvisualtreeassetpreload.bundle",
           "original": [
-            "f7abe2d315dcc79470399034dbcb9dc6faaed6bc5ba2698060209922f073a103"
+            "7a5bdcbfdefcae99fbfaaef8735b6fa4599c9f76d5ce9062cfa8bc12e60d3b85"
           ],
-          "patched": "9f84d36332fa4dacb47b34e8346315fa7cd0a946dc75afbd8e960ac58913ef8a",
-          "size": 9892635,
-          "url": "https://github.com/matt-wadsworth/ctrl-fm/releases/download/files-1.2.0/mac-ui-visualtreeassets_assets_gameworldvisualtreeassetpreload.bundle"
+          "patched": "af41a27e60c3da380335af17b5abdbd683245ee2bf4cc0d0869f033af87d365d",
+          "size": 9892786,
+          "url": "https://github.com/matt-wadsworth/ctrl-fm/releases/download/files-1.2.1/mac-ui-visualtreeassets_assets_gameworldvisualtreeassetpreload.bundle"
         },
         {
           "name": "ui-visualtreeassets_assets_globalvisualtreeassetpreload.bundle",
@@ -184,7 +184,7 @@
     },
     "win": {
       "gameBuilds": [
-        "27.2.0"
+        "27.2.1"
       ],
       "bundles": [
         {
@@ -219,9 +219,9 @@
           "original": [
             "28e13a210fa04b84b4d90ab4bff968dea8225834608aa19a8dd6fda54ffdac17"
           ],
-          "patched": "3ca75603e85a2ad0b307464693f44d5b7d4bb44a1528f660d5d757b946186ac6",
-          "size": 147756,
-          "url": "https://github.com/matt-wadsworth/ctrl-fm/releases/download/files-1.2.0/win-ui-datacollections_assets_all.bundle"
+          "patched": "34104d6346fb23eeea84804ee804d396c3735e4087c8381e7493eb29b0fb532e",
+          "size": 148031,
+          "url": "https://github.com/matt-wadsworth/ctrl-fm/releases/download/files-1.2.1/win-ui-datacollections_assets_all.bundle"
         },
         {
           "name": "ui-icons_assets_common.bundle",
@@ -325,11 +325,11 @@
         {
           "name": "ui-visualtreeassets_assets_gameworldvisualtreeassetpreload.bundle",
           "original": [
-            "0c6e0b252f2084f8f9ac38d69d3269335b38a9becadcded5ad8f28d9898fe092"
+            "187fda11a002093ce19a6562cc79379d94c2add9a5407e4e107e9243b4ade9a8"
           ],
-          "patched": "727d4ba6781fc918306448cbb57b18864039b39a44d06e3a1032a21e849dff68",
-          "size": 9892232,
-          "url": "https://github.com/matt-wadsworth/ctrl-fm/releases/download/files-1.2.0/win-ui-visualtreeassets_assets_gameworldvisualtreeassetpreload.bundle"
+          "patched": "a8597c46c002fb5cd00ee290b6aef16a376346dff15037671074b7e6942d6d5a",
+          "size": 9892352,
+          "url": "https://github.com/matt-wadsworth/ctrl-fm/releases/download/files-1.2.1/win-ui-visualtreeassets_assets_gameworldvisualtreeassetpreload.bundle"
         },
         {
           "name": "ui-visualtreeassets_assets_globalvisualtreeassetpreload.bundle",
@@ -353,6 +353,19 @@
     }
   },
   "history": [
+    {
+      "version": "1.2.0",
+      "patched": {
+        "mac": {
+          "ui-datacollections_assets_all.bundle": "7c95ed51e566975a1f26e7d25dc1d60782509d183e0790f533b66e31c1e3f60e",
+          "ui-visualtreeassets_assets_gameworldvisualtreeassetpreload.bundle": "9f84d36332fa4dacb47b34e8346315fa7cd0a946dc75afbd8e960ac58913ef8a"
+        },
+        "win": {
+          "ui-datacollections_assets_all.bundle": "3ca75603e85a2ad0b307464693f44d5b7d4bb44a1528f660d5d757b946186ac6",
+          "ui-visualtreeassets_assets_gameworldvisualtreeassetpreload.bundle": "727d4ba6781fc918306448cbb57b18864039b39a44d06e3a1032a21e849dff68"
+        }
+      }
+    },
     {
       "version": "1.1.0",
       "patched": {
@@ -411,6 +424,33 @@
     }
   ],
   "changelog": [
+    {
+      "version": "1.2.1",
+      "date": "15 December 2026",
+      "sections": [
+        {
+          "title": "Added",
+          "items": [
+            "Fixture Art - Added artwork for 12 more competitions."
+          ]
+        },
+        {
+          "title": "Changed",
+          "items": [
+            "Checkboxes - Made empty checkboxes easier to see."
+          ]
+        },
+        {
+          "title": "Fixed",
+          "items": [
+            "Portal - Fixed empty gaps in the Overview when your league has finished but you still have a match to play, such as a UEFA Super Cup.",
+            "Portal - Fixed competition names being cut off above the league table, both at Large scaling and in the end-of-season view, which now uses a dropdown.",
+            "Portal - Fixed the club name and league overlapping other details in the pre-season and end-of-season headers in languages with longer labels.",
+            "Portal - Upcoming Fixtures is now hidden when there are none to show."
+          ]
+        }
+      ]
+    },
     {
       "version": "1.2.0",
       "date": "10 December 2026",
