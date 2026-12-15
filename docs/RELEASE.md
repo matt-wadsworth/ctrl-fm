@@ -47,7 +47,7 @@ The script refuses to record a file it recognises as a CTRL 27 bundle. A baselin
 
 The script uploads the release first and commits `channels/stable.json` next, so the release goes live for app users only at that step. If an upload fails, run it again.
 
-It then updates the website. It runs `npm run sync` and `npm run build` in the site repo, then commits and pushes only `src/content/CHANGELOG.md` and `src/data/sync.json`, so other work in that repo is left alone. With `-DryRun` the site files are updated but not committed, so you can check them with `npm run preview`. The site repo is found at `-SiteRoot`, then `CTRL_SITE_REPO`, then `../ctrl-fm-site`. Pass `-SkipSite` to leave it alone. Screenshots are still yours to replace.
+It then updates the website. It runs `npm run sync` and `npm run build` in the site repo, then commits and pushes only `src/content/CHANGELOG.md` and `src/data/sync.json`, so other work in that repo is left alone. It then deploys the site with `npm run deploy`, which needs `npx wrangler login` to have been run once on this machine. If the site repo has uncommitted changes, the deploy is skipped with a warning, because it uploads the working tree and would put that work live: run `npm run deploy` there yourself when it is ready. With `-DryRun` the site files are updated but not committed, so you can check them with `npm run preview`. The site repo is found at `-SiteRoot`, then `CTRL_SITE_REPO`, then `../ctrl-fm-site`. Pass `-SkipSite` to leave it alone. Screenshots are still yours to replace.
 
 It refuses to publish when:
 

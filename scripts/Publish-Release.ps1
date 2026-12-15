@@ -280,6 +280,7 @@ Write-Host "CTRL 27 $Version is live on the stable channel."
 
 # 5. The website, last, so it never offers a release the app cannot see yet.
 # Only the synced files are committed, so other work in the site repo is left alone.
+# The site is then deployed, unless that would put uncommitted work live.
 if (-not $SkipSite) {
     Write-Host ''
     Write-Host "Updating the website in ${SiteRoot}:"
@@ -298,6 +299,17 @@ if (-not $SkipSite) {
             & git push
             if ($LASTEXITCODE -ne 0) { throw "The website update is committed but not pushed. Run git push in $SiteRoot." }
             Write-Host 'The website update is pushed.'
+        }
+
+        # Deploy, so the site offers the release now. The deploy uploads the
+        # working tree, so it is skipped when that holds unfinished work.
+        if (& git status --porcelain) {
+            Write-Warning "The website repo has uncommitted changes, so it was not deployed. Run npm run deploy in $SiteRoot when they are ready."
+        }
+        else {
+            & npm run --silent deploy
+            if ($LASTEXITCODE -ne 0) { throw "The website did not deploy. The skin release is live. Run npm run deploy in $SiteRoot." }
+            Write-Host 'The website is deployed.'
         }
     }
     finally {
