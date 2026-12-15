@@ -9,6 +9,8 @@ fails when the version being tagged has no entry here.
 
 ## [Unreleased]
 
+## [0.3.0] - 15 December 2026
+
 ### Added
 
 - Before an app update, compare versions, read the release notes and choose whether to update now or later. Companion restarts automatically after updating.
@@ -68,7 +70,9 @@ First release.
 - Changelog tab showing what is new in each skin release.
 - The app keeps itself up to date.
 
-[Unreleased]: https://github.com/matt-wadsworth/ctrl-fm/compare/app-v0.2.1...HEAD
+[Unreleased]: https://github.com/matt-wadsworth/ctrl-fm/compare/app-v0.3.0...HEAD
+[0.3.0]: https://github.com/matt-wadsworth/ctrl-fm/compare/app-v0.2.2...app-v0.3.0
+[0.2.2]: https://github.com/matt-wadsworth/ctrl-fm/compare/app-v0.2.1...app-v0.2.2
 [0.2.1]: https://github.com/matt-wadsworth/ctrl-fm/compare/app-v0.2.0...app-v0.2.1
 [0.2.0]: https://github.com/matt-wadsworth/ctrl-fm/compare/app-v0.1.0...app-v0.2.0
 [0.1.0]: https://github.com/matt-wadsworth/ctrl-fm/releases/tag/app-v0.1.0
