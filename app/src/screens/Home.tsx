@@ -14,8 +14,10 @@ interface HomeProps {
   loading: boolean;
   error: EngineError | null;
   appUpdate: AppUpdate | null;
+  onCopyDiagnostics: () => void;
+  onLaunch: () => void;
+  launching: boolean;
   onInstall: () => void;
-  onInstallAnyway: () => void;
   onRefresh: () => void;
   onChangelog: () => void;
   onAppUpdate: () => void;
@@ -80,8 +82,10 @@ function describe(snapshot: Snapshot, props: HomeProps, t: Strings, lang: string
         status: h.upToDate.status,
         tone: "positive",
         headline: h.upToDate.headline(latest),
-        body: h.upToDate.body,
-        primary: { label: h.upToDate.button, onClick: () => {}, disabled: true, done: true },
+        body: blockedByGame ? h.gameRunning.title : h.upToDate.body,
+        primary: snapshot.game?.steamAppId && !blockedByGame
+          ? { label: props.launching ? t.tools.launching : t.tools.play, onClick: props.onLaunch, disabled: props.launching }
+          : { label: h.upToDate.button, onClick: () => {}, disabled: true, done: true },
       };
     case "gameUpdated":
       if (snapshot.missing.length > 0) {
@@ -202,7 +206,9 @@ export function Home(props: HomeProps) {
             CTRL <span className="text-primary">27</span>
           </h1>
 
-          {!view ? (
+          {!view && error ? (
+            <Button onClick={props.onRefresh}>{t.common.tryAgain}</Button>
+          ) : !view ? (
             <div className="mt-6 flex items-center gap-3 text-text-soft" role="status">
               <Spinner />
               <span>{t.home.checking}</span>
@@ -239,7 +245,7 @@ export function Home(props: HomeProps) {
                   </Button>
                 )}
                 {canForce && (
-                  <Button variant="ghost" onClick={props.onInstallAnyway}>
+                  <Button variant="ghost" disabled={loading} onClick={props.onInstall}>
                     {t.home.installAnyway}
                   </Button>
                 )}
@@ -274,6 +280,7 @@ export function Home(props: HomeProps) {
                         {t.home.howToVerify}
                       </Button>
                     )}
+                    <Button size="sm" onClick={props.onCopyDiagnostics}>{t.tools.copy}</Button>
                     <Button size="sm" variant="ghost" onClick={props.onDismissError}>
                       {t.common.dismiss}
                     </Button>
@@ -283,7 +290,7 @@ export function Home(props: HomeProps) {
                 <span className="selectable">{props.engine(error.message)}</span>
               </Notice>
             )}
-            {snapshot?.gameRunning && (
+            {snapshot?.gameRunning && snapshot.home !== "upToDate" && (
               <Notice
                 tone="warning"
                 title={t.home.gameRunning.title}

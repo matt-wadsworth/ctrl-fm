@@ -9,12 +9,24 @@ fails when the version being tagged has no entry here.
 
 ## [Unreleased]
 
+### Added
+
+- Before an app update, compare versions, read the release notes and choose whether to update now or later. Companion restarts automatically after updating.
+- Review the skin change, backup count, download size and estimated disk space before confirming an install, update or repair. Expand the file list for details. It opens automatically for unrecognised files.
+- Companion detects when Football Manager starts or closes and refreshes the installation status when it closes.
+- Home can launch Football Manager 27 through Steam when CTRL is up to date.
+- Downloads show bytes received, average speed and estimated time remaining when the size is known.
+- Installation checks available space for downloads, backups, replacement bundles and the unpacked skin.
+- Companion blocks accidental closure during file changes and prevents overlapping installations, restores and recovery.
+- Copy diagnostics from Settings or a Home error to share versions, installation status and recent error codes without file paths.
+
 ### Changed
 
 - The first game file scan checks up to three bundles at once. Cancelling during a scan now stops partway through large files.
 - Update checks reuse connections, skip rewriting unchanged release information and move on to the fallback sooner when a request stalls.
 - Companion skips a second read of verified game bundles when refreshing after an install or restore.
 - Skin files are hashed as they unpack, and you can cancel during extraction.
+- When a game update needs a new CTRL release, Home now says the skin will not look right until then, instead of saying the skin folder keeps working.
 
 ## [0.2.2] - 10 December 2026
 

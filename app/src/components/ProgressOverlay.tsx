@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import type { Progress } from "../lib/types";
 import { useI18n } from "../i18n";
+import { formatBytes } from "../lib/format";
+import { estimate } from "../lib/transfer";
 import { Button } from "./ui";
 
 /**
@@ -20,11 +22,21 @@ export function ProgressOverlay({
   cancelling: boolean;
   onCancel: () => void;
 }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
+  const downloading = progress?.step === "downloading";
+  const transfer = progress?.transfer;
+  const [elapsed, setElapsed] = useState(0);
+  useEffect(() => {
+    if (!downloading) return;
+    const start = performance.now();
+    const timer = window.setInterval(() => setElapsed((performance.now() - start) / 1000), 500);
+    return () => window.clearInterval(timer);
+  }, [downloading]);
+  const stats = transfer && estimate(transfer, elapsed);
   const [details, setDetails] = useState(false);
   const logEnd = useRef<HTMLDivElement>(null);
   const percent = Math.round(progress?.percent ?? 0);
-  const cancellable = progress?.cancellable ?? true;
+  const cancellable = progress?.cancellable ?? false;
 
   useEffect(() => {
     if (details) logEnd.current?.scrollIntoView({ block: "end" });
@@ -64,6 +76,19 @@ export function ProgressOverlay({
           {!progress && <div className="absolute inset-y-0 w-1/4 rounded-full bg-primary [animation:sweep_1.2s_ease-in-out_infinite]" />}
         </div>
 
+        {transfer && transfer.received > 0 && (
+          <div className="mt-3 flex flex-wrap justify-between gap-2 text-[13px] tabular-nums text-text-soft">
+            <span>{formatBytes(transfer.received, lang)}{transfer.total > 0 && " / " + formatBytes(transfer.total, lang)}</span>
+            {stats && (
+              <span>
+                {formatBytes(stats.rate, lang)}/s
+                {stats.seconds !== null && " · " + t.tools.remaining(stats.seconds >= 60
+                  ? Math.floor(stats.seconds / 60) + ":" + String(stats.seconds % 60).padStart(2, "0") + " min"
+                  : stats.seconds + " s")}
+              </span>
+            )}
+          </div>
+        )}
         <p className="mt-3 h-5 truncate text-[13px] text-text-faint">{progress?.detail}</p>
 
         <div className="mt-6 flex items-center justify-between">
@@ -74,9 +99,9 @@ export function ProgressOverlay({
             <Button variant="secondary" size="sm" disabled={cancelling} onClick={onCancel}>
               {t.common.cancel}
             </Button>
-          ) : (
+          ) : progress && progress.step !== "downloading" ? (
             <p className="text-[13px] text-text-faint">{t.progress.almostDone}</p>
-          )}
+          ) : null}
         </div>
 
         {details && (

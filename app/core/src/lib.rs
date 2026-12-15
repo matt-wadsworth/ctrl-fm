@@ -18,6 +18,7 @@ pub mod process;
 pub mod publish;
 pub mod report;
 pub mod restore;
+mod space;
 pub mod state;
 pub mod status;
 pub mod trophies;

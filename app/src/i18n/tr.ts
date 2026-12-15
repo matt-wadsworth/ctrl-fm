@@ -6,6 +6,40 @@ import type { Strings } from "./en";
 const n = (value: number) => value.toLocaleString("tr");
 
 const tr: Strings = {
+  update: {
+    title: "CTRL Companion’ı güncelle",
+    restart: "Güncellemeden sonra CTRL Companion otomatik olarak yeniden başlayacak.",
+    notes: "Yenilikler",
+    later: "Daha sonra",
+    now: "Şimdi güncelle",
+  },
+  preview: {
+    title: "Değişiklikleri incele",
+    download: "İndirme boyutu",
+    space: "Tahmini ek alan",
+    show: "Dosyaları göster",
+    hide: "Dosyaları gizle",
+    replace: "Değiştirilecek oyun dosyaları",
+    backups: "Yeni yedekler",
+    backup: "Önce yedekle",
+    unknown: "Tanınmıyor",
+    installSkin: "CTRL 27 tema klasörünü kur",
+    updateSkin: "CTRL 27 tema klasörünü güncelle",
+    repairSkin: "CTRL 27 tema klasörünü onar",
+    changed: "Kurulum planı değişti. Ayrıntıları gözden geçirip tekrar dene.",
+  },
+  tools: {
+    play: "Football Manager 27 oyna",
+    launching: "Steam açılıyor…",
+    copy: "Tanı bilgilerini kopyala",
+    copied: "Tanı bilgileri kopyalandı",
+    copyManually: "Raporu seçip kopyala",
+    privacy: "Sürümler, kurulum durumu ve son hata kodlarını içerir. Dosya yollarını ve günlükleri içermez.",
+    remaining: (time: string) => `Yaklaşık ${time} kaldı`,
+    space: (mb: string, path: string) => `${path} klasörünün bulunduğu sürücüde en az ${mb} MB yer açıp tekrar dene.`,
+    launchFailed: "Football Manager 27 başlatılamadı. Steam’i açıp tekrar dene.",
+    busy: "Başka bir işlem devam ediyor. Bitmesini bekle.",
+  },
   nav: {
     sections: "Bölümler",
     home: "Ana sayfa",
@@ -135,10 +169,10 @@ const tr: Strings = {
       status: "CTRL güncellemesi bekleniyor",
       headline: (gameVersion: string) => `Football Manager artık ${gameVersion} sürümünde`,
       body: (version: string, builds: string, gameVersion: string) =>
-        `CTRL 27 ${version} sürümü ${builds} için hazırlandı. Bundle dosyaları için ${gameVersion} sürümüne uygun yeni bir sürüm gerekiyor. Bu arada skin klasörü çalışmaya devam eder. Güncelleme yayımlandığında bu uygulama size sunar.`,
+        `CTRL 27 ${version} sürümü ${builds} için hazırlandı. Bundle dosyaları için ${gameVersion} sürümüne uygun yeni bir sürüm gerekiyor. O zamana kadar skin doğru görünmez. Güncelleme yayımlandığında bu uygulama size sunar.`,
       headlineUnknown: "Oyun güncellendi",
       bodyUnknown:
-        "CTRL 27 bundle dosyaları için bu oyun sürümüne uygun yeni bir sürüm gerekiyor. Bu arada skin klasörü çalışmaya devam eder. Güncelleme yayımlandığında bu uygulama size sunar.",
+        "CTRL 27 bundle dosyaları için bu oyun sürümüne uygun yeni bir sürüm gerekiyor. O zamana kadar skin doğru görünmez. Güncelleme yayımlandığında bu uygulama size sunar.",
     },
     gameTooOld: {
       status: "Oyun güncellemesi gerekiyor",

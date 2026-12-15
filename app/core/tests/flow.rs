@@ -288,6 +288,10 @@ fn fresh_install_then_second_run_is_a_no_op() {
     assert_eq!(before.installed_version, None);
     assert!(before.bundles.iter().all(|b| b.status == BundleStatus::Original));
     assert!(before.download_bytes > 0);
+    let preview = before.preview.as_ref().unwrap();
+    assert_eq!(preview.new_backups, BUNDLES);
+    assert_eq!(preview.backup_bytes, BUNDLES.iter().map(|name| original(name).len() as u64).sum::<u64>());
+    assert_eq!(preview.bundle_bytes + preview.skin_estimate, before.download_bytes);
 
     let report = fx.install(&manifest).unwrap();
     assert_eq!(report.replaced.len(), 3);
@@ -310,6 +314,7 @@ fn fresh_install_then_second_run_is_a_no_op() {
     assert_eq!(after.installed_version.as_deref(), Some("1.1.0"));
     assert_eq!(after.skin, Some(SkinStatus::Current));
     assert_eq!(after.download_bytes, 0);
+    assert!(after.preview.is_none());
     assert_eq!(after.backup.files, 3);
 
     let again = fx.install(&manifest).unwrap();
@@ -341,6 +346,9 @@ fn update_downloads_only_what_changed() {
     assert_eq!(snapshot.home, HomeState::UpdateAvailable);
     let changed = v2.platform(PLATFORM).unwrap().bundles.iter().find(|b| b.name == BUNDLES[1]).unwrap();
     assert_eq!(snapshot.download_bytes, changed.size + v2.skin.folder.size);
+    let preview = snapshot.preview.unwrap();
+    assert_eq!(preview.bundle_bytes, changed.size);
+    assert!(preview.new_backups.is_empty());
 
     let report = fx.install(&v2).unwrap();
     assert_eq!(report.replaced, [BUNDLES[1]]);
@@ -407,6 +415,10 @@ fn game_update_blocks_install_until_forced() {
     let snapshot = fx.snapshot(&manifest);
     assert_eq!(snapshot.home, HomeState::GameUpdated);
     assert_eq!(snapshot.blocked, [BUNDLES[0]]);
+    let preview = snapshot.preview.unwrap();
+    assert_eq!(preview.new_backups, [BUNDLES[0]]);
+    assert_eq!(preview.backup_bytes, new_build.len() as u64);
+    assert_eq!(preview.skin_estimate, 0);
     assert!(fx.skin_dir().join("skin.json").is_file(), "the skin folder keeps working");
 
     match fx.install(&manifest) {
@@ -473,6 +485,7 @@ fn repair_replaces_only_the_file_that_differs() {
     let snapshot = fx.snapshot(&manifest);
     assert_eq!(snapshot.home, HomeState::Repair);
     assert_eq!(snapshot.skin, Some(SkinStatus::Modified));
+    assert!(snapshot.preview.unwrap().new_backups.is_empty());
 
     let report = fx.install(&manifest).unwrap();
     assert_eq!(report.replaced, [BUNDLES[2]]);
@@ -630,6 +643,80 @@ fn cancelling_during_extraction_cleans_up_and_allows_retry() {
 }
 
 #[test]
+fn retry_only_counts_bytes_that_still_need_downloading() {
+    use std::sync::Mutex;
+    #[derive(Default)]
+    struct Transfers(Mutex<Vec<(u64, u64)>>);
+    impl Reporter for Transfers {
+        fn progress(&self, p: &ctrl_core::report::Progress) {
+            if let Some(t) = &p.transfer {
+                self.0.lock().unwrap().push((t.received, t.total));
+            }
+        }
+    }
+    let fx = Fixture::new();
+    let manifest = fx.release("1.1.0");
+    let stop = CancelAt { step: ctrl_core::report::Step::BackingUp, hit: AtomicBool::new(false) };
+    let run = |r: &dyn Reporter| apply::install(&fx.ctx(r), &manifest, &fx.game, &fx.user_dir, InstallOptions::default());
+    assert!(matches!(run(&stop), Err(Error::Cancelled)));
+    let folder = &manifest.skin.folder;
+    fs::write(fx.dirs.staging().join(format!("{}.zip", folder.sha256)), b"corrupt").unwrap();
+    let reporter = Transfers::default();
+    run(&reporter).unwrap();
+    let transfers = reporter.0.lock().unwrap();
+    assert_eq!(transfers.last(), Some(&(folder.size, folder.size)));
+    assert!(transfers.iter().all(|&(received, total)| received <= total && total == folder.size));
+}
+
+#[test]
+fn confirmation_only_applies_to_the_reviewed_files() {
+    let fx = Fixture::new();
+    let manifest = fx.release("1.1.0");
+    fs::write(fx.bundle(BUNDLES[0]), b"another mod").unwrap();
+    let first = fx.snapshot(&manifest).preview.unwrap();
+    fs::write(fx.bundle(BUNDLES[1]), b"changed after review").unwrap();
+    let confirm = |id: &str| apply::install_reviewed(
+        &fx.ctx(&Silent), &manifest, &fx.game, &fx.user_dir, InstallOptions { force: true }, Some(id),
+    );
+    let error = confirm(&first.review_id).unwrap_err();
+    assert!(error.to_string().contains("plan changed"));
+    assert_eq!(fx.read_bundle(BUNDLES[1]), b"changed after review");
+    assert!(!fx.skin_dir().exists());
+    assert!(fs::read_dir(fx.dirs.staging()).unwrap().next().is_none());
+    let updated = fx.snapshot(&manifest).preview.unwrap();
+    assert_ne!(updated.review_id, first.review_id);
+    assert_eq!(confirm(&updated.review_id).unwrap().replaced, BUNDLES);
+}
+
+#[test]
+fn insufficient_space_stops_before_fetching_or_replacing() {
+    let fx = Fixture::new();
+    let mut manifest = fx.release("1.1.0");
+    manifest.skin.folder.size = 1 << 60;
+    manifest.skin.folder.url = "missing.zip".into();
+    assert!(matches!(fx.install(&manifest), Err(Error::InsufficientSpace { .. })));
+    assert!(fs::read_dir(fx.dirs.staging()).unwrap().next().is_none());
+    for name in BUNDLES {
+        assert_eq!(fx.read_bundle(name), original(name));
+    }
+}
+
+#[test]
+fn active_install_excludes_recovery_and_restore() {
+    let fx = Fixture::new();
+    let manifest = fx.release("1.1.0");
+    let _guard = fx.dirs.lock_operation().unwrap();
+    let ctx = fx.ctx(&Silent);
+    let source = ManifestSource { manifest: Some(&manifest), error: None, stale: false };
+    assert!(status::snapshot(&ctx, source).is_err());
+    assert!(fx.install(&manifest).is_err());
+    assert!(restore::restore(&ctx, &fx.game, Some(&manifest)).is_err());
+    for name in BUNDLES {
+        assert_eq!(fx.read_bundle(name), original(name));
+    }
+}
+
+#[test]
 fn cancelling_before_the_swap_changes_nothing() {
     use ctrl_core::report::Step;
     for step in [Step::Downloading, Step::BackingUp, Step::Staging] {
@@ -719,7 +806,9 @@ fn a_missing_game_file_stops_the_install() {
     let fx = Fixture::new();
     let manifest = fx.release("1.1.0");
     fs::remove_file(fx.bundle(BUNDLES[1])).unwrap();
-    assert_eq!(fx.snapshot(&manifest).home, HomeState::GameUpdated);
+    let snapshot = fx.snapshot(&manifest);
+    assert_eq!(snapshot.home, HomeState::GameUpdated);
+    assert!(snapshot.preview.is_none());
     let forced = apply::install(
         &fx.ctx(&Silent),
         &manifest,

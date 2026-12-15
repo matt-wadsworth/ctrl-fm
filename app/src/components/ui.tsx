@@ -81,12 +81,14 @@ export function Notice({
 
 /** A modal dialog. Escape and the backdrop cancel it; focus starts inside. */
 export function Dialog({
+  wide = false,
   title,
   children,
   actions,
   onClose,
 }: {
-  title: string;
+  wide?: boolean;
+  title: ReactNode;
   children: ReactNode;
   actions: ReactNode;
   onClose: () => void;
@@ -97,8 +99,8 @@ export function Dialog({
     const previous = document.activeElement as HTMLElement | null;
     const focusable = () =>
       Array.from(panel.current?.querySelectorAll<HTMLElement>("button:not(:disabled), [href], [tabindex='0']") ?? []);
-    // Focus the last button: the safe choice sits first, the action last.
-    focusable().at(-1)?.focus();
+    // Let review dialogs focus Cancel so a repeated Enter cannot approve a change.
+    (panel.current?.querySelector<HTMLElement>("[data-initial-focus]") ?? focusable().at(-1))?.focus();
 
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
@@ -137,7 +139,7 @@ export function Dialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby="dialog-title"
-        className="flex max-h-full w-full max-w-[460px] flex-col rounded-card bg-surface-raised p-6 shadow-[0_24px_60px_rgba(0,0,0,0.5)] [animation:rise_180ms_ease-out]"
+        className={`flex max-h-full w-full ${wide ? "max-w-[560px]" : "max-w-[460px]"} flex-col rounded-card bg-surface-raised p-6 shadow-[0_24px_60px_rgba(0,0,0,0.5)] [animation:rise_180ms_ease-out]`}
       >
         <h2 id="dialog-title" className="text-[19px] font-semibold leading-snug text-text">
           {title}

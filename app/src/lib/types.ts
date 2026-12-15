@@ -75,6 +75,13 @@ export interface Snapshot {
   manifestError: string | null;
   manifestStale: boolean;
   downloadBytes: number;
+  preview: {
+    reviewId: string;
+    newBackups: string[];
+    backupBytes: number;
+    bundleBytes: number;
+    skinEstimate: number;
+  } | null;
   bundles: BundlePlan[];
   skin: SkinStatus | null;
   blocked: string[];
@@ -102,6 +109,7 @@ export interface Progress {
   detail: string;
   percent: number;
   cancellable: boolean;
+  transfer?: { received: number; total: number };
 }
 
 export interface InstallReport {
@@ -128,6 +136,7 @@ export interface EngineError {
     | "manifest"
     | "hashMismatch"
     | "gameRunning"
+    | "insufficientSpace"
     | "notWritable"
     | "blocked"
     | "missingGameFiles"
@@ -188,7 +197,8 @@ export interface TrophyUndoReport {
 export type FolderKind = "logs" | "backups" | "game" | "user" | "skin";
 
 export interface AppUpdate {
+  currentVersion: string;
   version: string;
   notes: string | null;
-  install: (onProgress: (percent: number | null) => void) => Promise<void>;
+  install: (onProgress: (percent: number | null, transfer?: Progress["transfer"]) => void) => Promise<void>;
 }

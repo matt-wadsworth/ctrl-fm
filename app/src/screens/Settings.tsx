@@ -8,6 +8,7 @@ interface SettingsProps {
   appUpdate: AppUpdate | null;
   checkingAppUpdate: boolean;
   appUpdateNote: "latest" | "failed" | null;
+  onCopyDiagnostics: () => void;
   onChangeGame: () => void;
   onChangeUser: () => void;
   onOpenFolder: (which: FolderKind) => void;
@@ -145,6 +146,11 @@ export function Settings(props: SettingsProps) {
                   options={localeCodes.map((code) => ({ value: code, label: locales[code].name, lang: locales[code].lang }))}
                 />
               }
+            />
+            <Action
+              title={t.tools.copy}
+              body={t.tools.privacy}
+              button={<Button size="sm" onClick={props.onCopyDiagnostics}>{t.tools.copy}</Button>}
             />
             <Action
               title={t.settings.logs}

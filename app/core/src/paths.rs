@@ -33,6 +33,18 @@ impl AppDirs {
         &self.root
     }
 
+    /// Recovery and installation share a journal, including across CLI and desktop processes.
+    pub fn lock_operation(&self) -> Result<std::fs::File> {
+        self.ensure()?;
+        let file = std::fs::OpenOptions::new().read(true).write(true).create(true).truncate(false)
+            .open(self.root.join("operation.lock")).ctx(|| "Could not open the operation lock".into())?;
+        match file.try_lock() {
+            Ok(()) => Ok(file),
+            Err(std::fs::TryLockError::WouldBlock) => Err(Error::other("Another task is still running. Wait for it to finish.")),
+            Err(std::fs::TryLockError::Error(e)) => Err(Error::other(format!("Could not lock the installation ({e})."))),
+        }
+    }
+
     pub fn state_file(&self) -> PathBuf {
         self.root.join("state.json")
     }

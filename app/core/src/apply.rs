@@ -95,8 +95,20 @@ pub fn install(
     user_dir: &Path,
     options: InstallOptions,
 ) -> Result<InstallReport> {
+    install_reviewed(ctx, manifest, game, user_dir, options, None)
+}
+
+/// The desktop passes the reviewed plan. The CLI has its own non-interactive flow.
+pub fn install_reviewed(
+    ctx: &Context<'_>,
+    manifest: &Manifest,
+    game: &GameInstall,
+    user_dir: &Path,
+    options: InstallOptions,
+    review_id: Option<&str>,
+) -> Result<InstallReport> {
     let dirs = &ctx.dirs;
-    dirs.ensure()?;
+    let _lock = dirs.lock_operation()?;
     check_min_app(manifest, &ctx.app_version)?;
     ctx.log(format!(
         "Install of CTRL 27 {} requested (app {}, {})",
@@ -120,6 +132,9 @@ pub fn install(
     let mut state = State::load(dirs);
     let mut cache = HashCache::load(dirs);
     let plan: Plan = plan::build(ctx, manifest, game, user_dir, &state, &mut cache)?;
+    if review_id.is_some_and(|id| id != plan.preview.review_id) {
+        return Err(Error::other("The installation plan changed. Review the updated details and try again."));
+    }
     for bundle in &plan.bundles {
         ctx.log(format!("  {}: {:?}", bundle.name, bundle.status));
     }
@@ -170,24 +185,55 @@ pub fn install(
     }
     let skin_zip = staging.join(format!("{}.zip", manifest.skin.folder.sha256));
 
+    // Verify leftovers before budgeting space and time. Cached files need neither a
+    // second download nor a second allocation.
+    let mut pending = Vec::new();
+    for job in &jobs {
+        let b = job.bundle;
+        pending.push(Download { url: &b.url, dest: &job.staged, hash: &b.patched, size: b.size, label: &b.name });
+    }
+    if replace_skin {
+        let folder = &manifest.skin.folder;
+        pending.push(Download { url: &folder.url, dest: &skin_zip, hash: &folder.sha256, size: folder.size, label: "skin folder" });
+    }
+    let mut downloads = Vec::new();
+    for item in pending {
+        if item.dest.is_file() && util::sha256_file_cancellable(item.dest, |_| {}, || ctx.cancelled())? == item.hash {
+            ctx.log(format!("Reusing downloaded {}", item.label));
+        } else {
+            downloads.push(item);
+        }
+    }
+    let bytes = downloads.iter().map(|item| item.size).sum();
+    let backups_dir = dirs.backups();
+    let check_space = |download, unpacked| crate::space::check(&[
+        (&staging, download),
+        (&backups_dir, plan.preview.backup_bytes),
+        (&game.bundle_dir, plan.preview.bundle_bytes),
+        (&skins_dir, unpacked),
+    ]);
+    check_space(bytes, plan.preview.skin_estimate)?;
+
     // 3. Download to staging and verify every file before anything is touched.
-    {
-        let mut meter = Meter::new(ctx, Step::Downloading, 0.0, 70.0, plan.download_bytes, true);
-        for job in &jobs {
-            fetch_verified(
-                ctx,
-                &job.bundle.url,
-                &job.staged,
-                &job.bundle.patched,
-                job.bundle.size,
-                &job.bundle.name,
-                &mut meter,
-            )?;
+    if !downloads.is_empty() {
+        let mut meter = Meter::new(ctx, Step::Downloading, 0.0, 70.0, bytes, true);
+        for item in downloads {
+            if ctx.cancelled() {
+                return Err(Error::Cancelled);
+            }
+            ctx.log(format!("Downloading {} from {}", item.label, item.url));
+            net::download(item.url, item.dest, item.hash, item.size,
+                |bytes| meter.add(bytes, item.label), || ctx.cancelled())?;
         }
-        if replace_skin {
-            let folder = &manifest.skin.folder;
-            fetch_verified(ctx, &folder.url, &skin_zip, &folder.sha256, folder.size, "skin folder", &mut meter)?;
-        }
+    }
+
+    // The signed manifest only gives the compressed size.
+    if replace_skin {
+        let file = File::open(&skin_zip).ctx(|| format!("Could not open {}", skin_zip.display()))?;
+        let archive = zip::ZipArchive::new(file).map_err(|e| Error::Manifest(format!("skin archive: {e}")))?;
+        let unpacked = archive.decompressed_size().and_then(|n| u64::try_from(n).ok())
+            .ok_or_else(|| Error::Manifest("Unknown skin archive size".into()))?;
+        check_space(0, unpacked)?;
     }
 
     // 4. Back up each original, named by its hash, unless that backup exists.
@@ -396,26 +442,12 @@ pub fn install(
     Ok(report)
 }
 
-fn fetch_verified(
-    ctx: &Context<'_>,
-    url: &str,
-    dest: &Path,
-    sha256: &str,
+struct Download<'a> {
+    url: &'a str,
+    dest: &'a Path,
+    hash: &'a str,
     size: u64,
-    label: &str,
-    meter: &mut Meter<'_, '_>,
-) -> Result<()> {
-    if ctx.cancelled() {
-        return Err(Error::Cancelled);
-    }
-    // A verified file left by an earlier, cancelled run is reused.
-    if dest.is_file() && util::sha256_file(dest, |_| {})? == sha256 {
-        meter.add(size, label);
-        ctx.log(format!("Reusing downloaded {label}"));
-        return Ok(());
-    }
-    ctx.log(format!("Downloading {label} from {url}"));
-    net::download(url, dest, sha256, size, |bytes| meter.add(bytes, label), || ctx.cancelled())
+    label: &'a str,
 }
 
 fn backup_is_good(path: &Path, sha256: &str) -> bool {

@@ -18,7 +18,7 @@ import type {
 
 export interface Api {
   snapshot(refresh: boolean): Promise<Snapshot>;
-  install(force: boolean): Promise<InstallReport>;
+  install(force: boolean, reviewId: string): Promise<InstallReport>;
   cancel(): Promise<void>;
   restoreBundles(): Promise<RestoreReport>;
   uninstall(): Promise<RestoreReport>;
@@ -40,6 +40,8 @@ export interface Api {
   openLink(url: string): Promise<void>;
   relaunchElevated(): Promise<void>;
   /** Asks Steam to verify the game files. Steam shows its own progress. */
+  gameRunning(): Promise<boolean>;
+  launchGame(): Promise<void>;
   verifyGameFiles(): Promise<void>;
   checkAppUpdate(): Promise<AppUpdate | null>;
   onProgress(handler: (progress: Progress) => void): Promise<() => void>;
@@ -77,7 +79,7 @@ async function tauriApi(): Promise<Api> {
 
   return {
     snapshot: (refresh) => invoke<Snapshot>("snapshot", { refresh }),
-    install: (force) => invoke<InstallReport>("install", { force }),
+    install: (force, reviewId) => invoke<InstallReport>("install", { force, reviewId }),
     cancel: () => invoke("cancel"),
     restoreBundles: () => invoke<RestoreReport>("restore_bundles"),
     uninstall: () => invoke<RestoreReport>("uninstall"),
@@ -106,6 +108,8 @@ async function tauriApi(): Promise<Api> {
     openTrophyFolder: (path) => invoke("open_trophy_folder", { path }),
     openLink: (url) => invoke("open_link", { url }),
     relaunchElevated: () => invoke("relaunch_elevated"),
+    gameRunning: () => invoke<boolean>("game_running"),
+    launchGame: () => invoke("launch_game"),
     verifyGameFiles: () => invoke("verify_game_files"),
     checkAppUpdate: async () => {
       const [{ check }, { relaunch }] = await Promise.all([
@@ -115,23 +119,29 @@ async function tauriApi(): Promise<Api> {
       const update = await check();
       if (!update) return null;
       return {
+        currentVersion: update.currentVersion,
         version: update.version,
         notes: update.body ?? null,
         install: async (onProgress) => {
           let total = 0;
           let done = 0;
-          await update.downloadAndInstall((event) => {
-            if (event.event === "Started") {
-              total = event.data.contentLength ?? 0;
-              onProgress(total > 0 ? 0 : null);
-            } else if (event.event === "Progress") {
-              done += event.data.chunkLength;
-              onProgress(total > 0 ? Math.min(100, (done / total) * 100) : null);
-            } else {
-              onProgress(100);
-            }
-          });
-          await relaunch();
+          await invoke("updating_app", { active: true });
+          try {
+            await update.downloadAndInstall((event) => {
+              if (event.event === "Started") {
+                total = event.data.contentLength ?? 0;
+                onProgress(total > 0 ? 0 : null);
+              } else if (event.event === "Progress") {
+                done += event.data.chunkLength;
+                onProgress(total > 0 ? Math.min(100, (done / total) * 100) : null, { received: done, total });
+              } else {
+                onProgress(100);
+              }
+            });
+            await relaunch();
+          } finally {
+            await invoke("updating_app", { active: false });
+          }
         },
       };
     },

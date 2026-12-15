@@ -11,6 +11,40 @@
 const n = (value: number) => value.toLocaleString("en-GB");
 
 const en = {
+  update: {
+    title: "Update CTRL Companion",
+    restart: "CTRL Companion will restart automatically after the update.",
+    notes: "What’s new",
+    later: "Later",
+    now: "Update now",
+  },
+  preview: {
+    title: "Review changes",
+    download: "Download size",
+    space: "Estimated extra space",
+    show: "View files",
+    hide: "Hide files",
+    replace: "Game files to replace",
+    backups: "New backups",
+    backup: "Back up first",
+    unknown: "Unrecognised",
+    installSkin: "Install the CTRL 27 skin folder",
+    updateSkin: "Update the CTRL 27 skin folder",
+    repairSkin: "Repair the CTRL 27 skin folder",
+    changed: "The installation plan changed. Review the updated details and try again.",
+  },
+  tools: {
+    play: "Play Football Manager 27",
+    launching: "Starting Steam…",
+    copy: "Copy diagnostics",
+    copied: "Diagnostics copied",
+    copyManually: "Select and copy this report",
+    privacy: "Includes versions, installation status and recent error codes. No paths or log messages.",
+    remaining: (time: string) => `About ${time} left`,
+    space: (mb: string, path: string) => `Free at least ${mb} MB on the drive containing ${path} and try again.`,
+    launchFailed: "Could not launch Football Manager 27. Open Steam and try again.",
+    busy: "Another task is still running. Wait for it to finish.",
+  },
   /** Window and tab chrome. */
   nav: {
     sections: "Sections",
@@ -142,10 +176,10 @@ const en = {
       status: "Waiting for a CTRL update",
       headline: (gameVersion: string) => `Football Manager is now on ${gameVersion}`,
       body: (version: string, builds: string, gameVersion: string) =>
-        `CTRL 27 ${version} was built for ${builds}, and its bundles need a new release for ${gameVersion}. The skin folder keeps working in the meantime, and this app will offer the update when it is published.`,
+        `CTRL 27 ${version} was built for ${builds}, and its bundles need a new release for ${gameVersion}. The skin will not look right until then. This app will offer the update when it is published.`,
       headlineUnknown: "The game has updated",
       bodyUnknown:
-        "CTRL 27 bundles need a new release for this game build. The skin folder keeps working in the meantime, and this app will offer the update when it is published.",
+        "CTRL 27 bundles need a new release for this game build. The skin will not look right until then. This app will offer the update when it is published.",
     },
     gameTooOld: {
       status: "Game update needed",

@@ -128,6 +128,7 @@ export function TitleBar({
             <button
               type="button"
               aria-label={t.nav.close}
+              disabled={tabsDisabled}
               onClick={onClose}
               className="flex w-12 items-center justify-center text-text-soft transition-colors hover:bg-negative hover:text-bg"
             >

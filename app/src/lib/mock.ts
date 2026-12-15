@@ -37,7 +37,7 @@ function bundles(state: HomeState): BundlePlan[] {
   }));
 }
 
-function snapshotFor(state: HomeState, mac: boolean): Snapshot {
+function snapshotFor(state: HomeState, mac: boolean, appVersion: string): Snapshot {
   // ?compat=newer|older|untested|unknown previews the game version warnings.
   const asked = new URLSearchParams(window.location.search).get("compat") as Compatibility | null;
   const compatibility: Compatibility = asked ?? (state === "gameUpdated" ? "newer" : state === "gameTooOld" ? "older" : "supported");
@@ -54,9 +54,18 @@ function snapshotFor(state: HomeState, mac: boolean): Snapshot {
   };
   const needsFolders = state === "needsFolders";
   const plan = needsFolders || state === "noManifest" ? [] : bundles(state);
+  const changed = plan.filter((b) => b.status.kind !== "installed");
+  const backups = changed.filter((b) => b.status.kind === "unknown" || (b.status.kind === "original" && state !== "repair"));
+  const preview = ["notInstalled", "updateAvailable", "repair", "gameUpdated"].includes(state) ? {
+    reviewId: state,
+    newBackups: backups.map((b) => b.name),
+    backupBytes: backups.reduce((sum, b) => sum + b.size, 0),
+    bundleBytes: changed.reduce((sum, b) => sum + b.size, 0),
+    skinEstimate: 1_650_000,
+  } : null;
   const installed = ["upToDate", "repair"].includes(state) ? "1.2.0" : ["updateAvailable", "gameUpdated"].includes(state) ? "1.1.0" : null;
   return {
-    appVersion: "0.1.0",
+    appVersion,
     platform: mac ? "mac" : "win",
     home: state,
     game: needsFolders ? null : game,
@@ -76,9 +85,10 @@ function snapshotFor(state: HomeState, mac: boolean): Snapshot {
     minApp: "0.1.0",
     manifestError: state === "noManifest" ? "Could not reach the release server (dns error). Check your connection and try again." : null,
     manifestStale: false,
-    downloadBytes: plan.filter((b) => b.status.kind !== "installed").reduce((sum, b) => sum + b.size, 1_650_000),
+    preview,
+    downloadBytes: preview ? preview.bundleBytes + preview.skinEstimate : 0,
     bundles: plan,
-    skin: state === "upToDate" ? "current" : state === "notInstalled" ? "notInstalled" : "outdated",
+    skin: state === "upToDate" ? "current" : state === "notInstalled" ? "notInstalled" : state === "repair" ? "modified" : "outdated",
     blocked: plan.filter((b) => b.status.kind === "unknown").map((b) => b.name),
     missing: [],
     changelog: [
@@ -118,6 +128,8 @@ export function mockApi(): Api {
   let progress: ((p: Progress) => void) | null = null;
   let log: ((line: string) => void) | null = null;
   let cancelled = false;
+  let appVersion = "0.2.2";
+  let running = params.has("running");
 
   // ?trophies=ready|needsSetup previews the Extras screen with a pack in place.
   const trophyDir = mac
@@ -150,7 +162,8 @@ export function mockApi(): Api {
     for (const [step, label, from, to] of steps) {
       for (let percent = from; percent <= to; percent += 1.5) {
         if (cancelled && percent < 92) throw { code: "cancelled", message: "Cancelled. Nothing was changed.", names: [] };
-        progress?.({ step, label, detail: names[Math.floor(percent) % names.length], percent, cancellable: percent < 92 });
+        const transfer = step === "downloading" ? { received: percent * 1_000_000, total: 70_000_000 } : undefined;
+        progress?.({ step, label, transfer, detail: names[Math.floor(percent) % names.length], percent, cancellable: percent < 92 });
         await new Promise((resolve) => setTimeout(resolve, 40));
       }
       log?.(`${label} finished`);
@@ -160,7 +173,7 @@ export function mockApi(): Api {
   return {
     snapshot: async () => {
       await new Promise((resolve) => setTimeout(resolve, 400));
-      return snapshotFor(state, mac);
+      return { ...snapshotFor(state, mac, appVersion), gameRunning: running };
     },
     install: async () => {
       await run([
@@ -206,11 +219,25 @@ export function mockApi(): Api {
       window.open(url, "_blank", "noopener");
     },
     relaunchElevated: async () => {},
+    gameRunning: async () => running,
+    launchGame: async () => { running = true; },
     verifyGameFiles: async () => {},
     // ?appUpdate previews the title bar button for a newer app.
     checkAppUpdate: async () =>
-      new URLSearchParams(window.location.search).has("appUpdate")
-        ? { version: "0.3.0", notes: null, install: async () => {} }
+      params.has("appUpdate") && appVersion !== "0.3.0"
+        ? {
+            currentVersion: appVersion,
+            version: "0.3.0",
+            notes: params.has("noNotes") ? null : "### Added\n\n- Review skin changes before installing.\n- Launch Football Manager from Home.",
+            install: async (onProgress) => {
+              for (const percent of [0, 50, 100]) {
+                onProgress(percent);
+                await new Promise((resolve) => setTimeout(resolve, 200));
+              }
+              appVersion = "0.3.0";
+              if (state === "appUpdateRequired") state = "notInstalled";
+            },
+          }
         : null,
     onProgress: async (handler) => {
       progress = handler;

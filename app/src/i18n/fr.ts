@@ -3,6 +3,40 @@ import type { Strings } from "./en";
 const n = (value: number) => value.toLocaleString("fr");
 
 const fr: Strings = {
+  update: {
+    title: "Mettre à jour CTRL Companion",
+    restart: "CTRL Companion redémarrera automatiquement après la mise à jour.",
+    notes: "Nouveautés",
+    later: "Plus tard",
+    now: "Mettre à jour",
+  },
+  preview: {
+    title: "Vérifier les modifications",
+    download: "Téléchargement",
+    space: "Espace supplémentaire estimé",
+    show: "Voir les fichiers",
+    hide: "Masquer les fichiers",
+    replace: "Fichiers du jeu à remplacer",
+    backups: "Nouvelles sauvegardes",
+    backup: "Sauvegarder avant",
+    unknown: "Non reconnu",
+    installSkin: "Installer le dossier du thème CTRL 27",
+    updateSkin: "Mettre à jour le dossier du thème CTRL 27",
+    repairSkin: "Réparer le dossier du thème CTRL 27",
+    changed: "Le plan d’installation a changé. Vérifiez les détails et réessayez.",
+  },
+  tools: {
+    play: "Jouer à Football Manager 27",
+    launching: "Ouverture de Steam…",
+    copy: "Copier le diagnostic",
+    copied: "Diagnostic copié",
+    copyManually: "Sélectionnez et copiez ce rapport",
+    privacy: "Versions, état de l’installation et codes d’erreur récents, sans chemins ni journaux.",
+    remaining: (time: string) => `Encore environ ${time}`,
+    space: (mb: string, path: string) => `Libérez au moins ${mb} Mo sur le disque contenant ${path} et réessayez.`,
+    launchFailed: "Impossible de lancer Football Manager 27. Ouvrez Steam et réessayez.",
+    busy: "Une tâche est en cours. Attendez la fin.",
+  },
   nav: {
     sections: "Sections",
     home: "Accueil",
@@ -139,10 +173,10 @@ const fr: Strings = {
       status: "En attente d’une mise à jour de CTRL",
       headline: (gameVersion: string) => `Football Manager est maintenant en version ${gameVersion}`,
       body: (version: string, builds: string, gameVersion: string) =>
-        `CTRL 27 ${version} a été conçu pour la version ${builds}, et ses bundles ont besoin d’une mise à jour pour la version ${gameVersion}. Le dossier du skin continue de fonctionner en attendant, et cette application proposera la mise à jour dès sa sortie.`,
+        `CTRL 27 ${version} a été conçu pour la version ${builds}, et ses bundles ont besoin d’une mise à jour pour la version ${gameVersion}. D’ici là, le skin ne s’affichera pas correctement. Cette application proposera la mise à jour dès sa sortie.`,
       headlineUnknown: "Le jeu a été mis à jour",
       bodyUnknown:
-        "Les bundles de CTRL 27 ont besoin d’une nouvelle version pour cette version du jeu. Le dossier du skin continue de fonctionner en attendant, et cette application proposera la mise à jour dès sa sortie.",
+        "Les bundles de CTRL 27 ont besoin d’une nouvelle version pour cette version du jeu. D’ici là, le skin ne s’affichera pas correctement. Cette application proposera la mise à jour dès sa sortie.",
     },
     gameTooOld: {
       status: "Mise à jour du jeu nécessaire",

@@ -33,6 +33,9 @@ pub enum Error {
     #[error("Football Manager 27 is running. Close the game and try again.")]
     GameRunning,
 
+    #[error("Free at least {mb} MB on the drive containing {path} and try again.")]
+    InsufficientSpace { mb: u64, path: PathBuf },
+
     #[error("CTRL Companion cannot write to {path}. {hint}")]
     NotWritable { path: PathBuf, hint: String },
 
@@ -74,6 +77,7 @@ impl Error {
             Error::Manifest(_) => "manifest",
             Error::HashMismatch { .. } => "hashMismatch",
             Error::GameRunning => "gameRunning",
+            Error::InsufficientSpace { .. } => "insufficientSpace",
             Error::NotWritable { .. } => "notWritable",
             Error::Blocked { .. } => "blocked",
             Error::MissingGameFiles { .. } => "missingGameFiles",

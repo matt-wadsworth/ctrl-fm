@@ -48,6 +48,14 @@ pub struct Progress {
     pub percent: f32,
     /// False from the swap step onwards. Cancelling before that changes nothing.
     pub cancellable: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub transfer: Option<Transfer>,
+}
+
+#[derive(Clone, Debug, Serialize)]
+pub struct Transfer {
+    pub received: u64,
+    pub total: u64,
 }
 
 /// Receives progress and log lines from the engine, and tells it when the
@@ -96,6 +104,7 @@ impl<'a> Context<'a> {
             detail: detail.to_string(),
             percent: percent.clamp(0.0, 100.0),
             cancellable,
+            transfer: None,
         });
     }
 
@@ -154,7 +163,17 @@ impl<'a, 'b> Meter<'a, 'b> {
         // Avoid flooding the UI: send only when the bar would visibly move.
         if percent - self.last_sent >= 0.2 || self.done == self.total {
             self.last_sent = percent;
-            self.ctx.progress(self.step, detail, percent, self.cancellable);
+            self.ctx.reporter.progress(&Progress {
+                step: self.step,
+                label: self.step.label().into(),
+                detail: detail.into(),
+                percent,
+                cancellable: self.cancellable,
+                transfer: (self.step == Step::Downloading).then_some(Transfer {
+                    received: self.done,
+                    total: self.total,
+                }),
+            });
         }
     }
 

@@ -76,6 +76,7 @@ pub struct Snapshot {
     pub manifest_stale: bool,
 
     pub download_bytes: u64,
+    pub preview: Option<plan::InstallPreview>,
     pub bundles: Vec<BundlePlan>,
     pub skin: Option<SkinStatus>,
     pub blocked: Vec<String>,
@@ -170,7 +171,7 @@ pub fn set_user_dir(ctx: &Context<'_>, picked: &Path) -> Result<PathBuf> {
 
 pub fn snapshot(ctx: &Context<'_>, source: ManifestSource<'_>) -> Result<Snapshot> {
     let dirs = &ctx.dirs;
-    dirs.ensure()?;
+    let _lock = dirs.lock_operation()?;
     let mut state = State::load(dirs);
     let (game, game_candidates, user_candidates) = resolve_folders(ctx, &mut state);
     let user_dir = state.user_dir.clone();
@@ -181,7 +182,7 @@ pub fn snapshot(ctx: &Context<'_>, source: ManifestSource<'_>) -> Result<Snapsho
     let recovered = if game_running {
         false
     } else {
-        journal::recover(dirs, &|line| ctx.log(line)).unwrap_or(false)
+        journal::recover(dirs, &|line| ctx.log(line))?
     };
 
     let (backup_bytes, backup_files) = util::dir_usage(&dirs.backups());
@@ -212,6 +213,7 @@ pub fn snapshot(ctx: &Context<'_>, source: ManifestSource<'_>) -> Result<Snapsho
         manifest_error: source.error,
         manifest_stale: source.stale,
         download_bytes: 0,
+        preview: None,
         bundles: Vec::new(),
         skin: None,
         blocked: Vec::new(),
@@ -255,6 +257,11 @@ pub fn snapshot(ctx: &Context<'_>, source: ManifestSource<'_>) -> Result<Snapsho
     snapshot.blocked = plan.blocked();
     snapshot.missing = plan.missing();
     snapshot.download_bytes = plan.download_bytes;
+    if snapshot.missing.is_empty() && matches!(snapshot.home,
+        HomeState::NotInstalled | HomeState::UpdateAvailable | HomeState::Repair | HomeState::GameUpdated
+    ) {
+        snapshot.preview = Some(plan.preview);
+    }
     snapshot.skin = Some(plan.skin);
     snapshot.bundles = plan.bundles;
     Ok(snapshot)

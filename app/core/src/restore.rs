@@ -40,8 +40,12 @@ struct Target {
 /// Copies each backup back, but only over a file that is still CTRL's
 /// patched version. A file the game has already replaced is left alone.
 pub fn restore(ctx: &Context<'_>, game: &GameInstall, manifest: Option<&Manifest>) -> Result<RestoreReport> {
+    let _lock = ctx.dirs.lock_operation()?;
+    restore_locked(ctx, game, manifest)
+}
+
+fn restore_locked(ctx: &Context<'_>, game: &GameInstall, manifest: Option<&Manifest>) -> Result<RestoreReport> {
     let dirs = &ctx.dirs;
-    dirs.ensure()?;
     ctx.log("Restore of original bundles requested");
     if process::game_running(&game.root) {
         return Err(Error::GameRunning);
@@ -143,7 +147,8 @@ pub fn uninstall(
     user_dir: Option<&Path>,
     manifest: Option<&Manifest>,
 ) -> Result<RestoreReport> {
-    let mut report = restore(ctx, game, manifest)?;
+    let _lock = ctx.dirs.lock_operation()?;
+    let mut report = restore_locked(ctx, game, manifest)?;
     let dirs = &ctx.dirs;
     let mut state = State::load(dirs);
 

@@ -99,6 +99,10 @@ export function useI18n(): I18n {
 // core/src/error.rs and core/src/apply.rs. Each pattern below matches one of
 // them, so the app can show it in the chosen language. Keep them in step.
 const engineMessages: Array<[RegExp, (t: Strings["engine"], match: string[], all: Strings) => string]> = [
+  [/^The installation plan changed\. Review the updated details and try again\.$/, (_, _m, all) => all.preview.changed],
+  [/^Free at least (\d+) MB on the drive containing (.+) and try again\.$/s, (_, m, all) => all.tools.space(m[1], m[2])],
+  [/^Could not launch Football Manager 27\. Open Steam and try again\.$/, (_, _m, all) => all.tools.launchFailed],
+  [/^Another task is still running\. Wait for it to finish\.$/, (_, _m, all) => all.tools.busy],
   [/^Could not reach the release server \((.*)\)\. Check your connection and try again\.$/s, (t, m) => t.network(m[1])],
   [/^The release manifest failed its signature check \((.*)\)\. Nothing was changed\. Try again later\.$/s, (t, m) => t.signature(m[1])],
   [/^The release manifest is not valid \((.*)\)\. Nothing was changed\. Try again later\.$/s, (t, m) => t.manifest(m[1])],

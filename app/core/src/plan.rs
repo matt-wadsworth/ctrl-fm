@@ -10,7 +10,7 @@ use std::thread;
 use serde::Serialize;
 
 use crate::discover::GameInstall;
-use crate::error::Result;
+use crate::error::{IoContext, Result};
 use crate::manifest::{Bundle, Manifest};
 use crate::report::{Context, Meter, Step};
 use crate::state::{HashCache, State};
@@ -77,8 +77,21 @@ pub struct Plan {
     pub version: String,
     pub bundles: Vec<BundlePlan>,
     pub skin: SkinStatus,
-    /// Bytes to download for everything that needs replacing.
+    /// Expected network transfer, excluding apparently complete staged files.
     pub download_bytes: u64,
+    pub preview: InstallPreview,
+}
+
+#[derive(Clone, Debug, Default, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct InstallPreview {
+    /// Ties the desktop confirmation to the folders, release and file states shown.
+    pub review_id: String,
+    pub new_backups: Vec<String>,
+    pub backup_bytes: u64,
+    pub bundle_bytes: u64,
+    /// The exact expanded size is known only after verifying the ZIP.
+    pub skin_estimate: u64,
 }
 
 impl Plan {
@@ -214,16 +227,53 @@ pub fn build(
     cache.save(&ctx.dirs);
 
     let skin = skin_status(manifest, user_dir, state)?;
-    let mut download_bytes: u64 = bundles.iter().filter(|b| b.needs_replacing()).map(|b| b.size).sum();
-    if skin.needs_replacing() {
-        download_bytes += manifest.skin.folder.size;
+    let mut preview = InstallPreview::default();
+    let mut download_bytes = 0;
+    // Keep Home cheap on a retry. Installation still verifies every staged hash
+    // and recomputes free space before writing any replacement files.
+    let staged = |name: String, size| {
+        fs::metadata(ctx.dirs.staging().join(name)).is_ok_and(|m| m.is_file() && m.len() == size)
+    };
+    let mut backups = std::collections::HashSet::new();
+    for (planned, asset) in bundles.iter().zip(&release.bundles) {
+        if !planned.needs_replacing() {
+            continue;
+        }
+        preview.bundle_bytes += asset.size;
+        if !staged(format!("{}.bundle", asset.patched), asset.size) {
+            download_bytes += asset.size;
+        }
+        if matches!(planned.status, BundleStatus::Original | BundleStatus::Unknown) {
+            if let Some(hash) = &planned.on_disk {
+                let size = fs::metadata(game.bundle_dir.join(&planned.name))
+                    .ctx(|| format!("Could not inspect {}", planned.name))?.len();
+                let backup = ctx.dirs.backup_file(ctx.platform, hash);
+                if backups.insert(hash) && !fs::metadata(backup).is_ok_and(|m| m.is_file() && m.len() == size) {
+                    preview.new_backups.push(planned.name.clone());
+                    preview.backup_bytes += size;
+                }
+            }
+        }
     }
+    if skin.needs_replacing() {
+        let folder = &manifest.skin.folder;
+        preview.skin_estimate = folder.size;
+        if !staged(format!("{}.zip", folder.sha256), folder.size) {
+            download_bytes += folder.size;
+        }
+    }
+
+    let review = serde_json::to_vec(&(
+        &game.root, user_dir, &manifest.skin, release, &bundles, skin, download_bytes, &preview,
+    )).map_err(|e| Error::other(format!("Could not prepare the installation preview ({e}).")))?;
+    preview.review_id = util::sha256_bytes(&review);
 
     Ok(Plan {
         version: manifest.skin.version.clone(),
         bundles,
         skin,
         download_bytes,
+        preview,
     })
 }
 

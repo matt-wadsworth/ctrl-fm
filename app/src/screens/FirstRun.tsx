@@ -9,12 +9,14 @@ import type { EngineError, Snapshot } from "../lib/types";
 export function FirstRun({
   snapshot,
   error,
+  onCopyDiagnostics,
   onPickGame,
   onBrowseGame,
   onBrowseUser,
 }: {
   snapshot: Snapshot;
   error: EngineError | null;
+  onCopyDiagnostics: () => void;
   onPickGame: (path: string) => void;
   onBrowseGame: () => void;
   onBrowseUser: () => void;
@@ -37,7 +39,7 @@ export function FirstRun({
         </p>
 
         {error && (
-          <Notice tone="error" className="mt-4">
+          <Notice tone="error" className="mt-4" actions={<Button size="sm" onClick={onCopyDiagnostics}>{t.tools.copy}</Button>}>
             <span className="selectable">{engine(error.message)}</span>
           </Notice>
         )}

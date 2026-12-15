@@ -4,6 +4,40 @@ import type { Strings } from "./en";
 const n = (value: number) => value.toLocaleString("pt-BR");
 
 const pt: Strings = {
+  update: {
+    title: "Atualizar CTRL Companion",
+    restart: "O CTRL Companion será reiniciado automaticamente após a atualização.",
+    notes: "Novidades",
+    later: "Mais tarde",
+    now: "Atualizar agora",
+  },
+  preview: {
+    title: "Revisar alterações",
+    download: "Tamanho do download",
+    space: "Espaço extra estimado",
+    show: "Ver arquivos",
+    hide: "Ocultar arquivos",
+    replace: "Arquivos do jogo a substituir",
+    backups: "Novos backups",
+    backup: "Fazer backup antes",
+    unknown: "Não reconhecido",
+    installSkin: "Instalar a pasta da skin CTRL 27",
+    updateSkin: "Atualizar a pasta da skin CTRL 27",
+    repairSkin: "Reparar a pasta da skin CTRL 27",
+    changed: "O plano de instalação mudou. Confira os detalhes e tente novamente.",
+  },
+  tools: {
+    play: "Jogar Football Manager 27",
+    launching: "Abrindo o Steam…",
+    copy: "Copiar diagnóstico",
+    copied: "Diagnóstico copiado",
+    copyManually: "Selecione e copie este relatório",
+    privacy: "Inclui versões, estado da instalação e códigos de erro recentes. Sem caminhos ou registros.",
+    remaining: (time: string) => `Faltam cerca de ${time}`,
+    space: (mb: string, path: string) => `Libere pelo menos ${mb} MB na unidade que contém ${path} e tente novamente.`,
+    launchFailed: "Não foi possível iniciar o Football Manager 27. Abra o Steam e tente novamente.",
+    busy: "Outra tarefa está em andamento. Aguarde a conclusão.",
+  },
   nav: {
     sections: "Seções",
     home: "Início",
@@ -135,10 +169,10 @@ const pt: Strings = {
       status: "Aguardando uma atualização da CTRL",
       headline: (gameVersion: string) => `O Football Manager agora está na ${gameVersion}`,
       body: (version: string, builds: string, gameVersion: string) =>
-        `A CTRL 27 ${version} foi feita para a ${builds}, e os bundles dela precisam de uma nova versão para a ${gameVersion}. A pasta da skin continua funcionando enquanto isso, e este aplicativo vai oferecer a atualização quando ela for publicada.`,
+        `A CTRL 27 ${version} foi feita para a ${builds}, e os bundles dela precisam de uma nova versão para a ${gameVersion}. Até lá, a skin não vai ficar certa. Este aplicativo vai oferecer a atualização quando ela for publicada.`,
       headlineUnknown: "O jogo foi atualizado",
       bodyUnknown:
-        "Os bundles da CTRL 27 precisam de uma nova versão para esta build do jogo. A pasta da skin continua funcionando enquanto isso, e este aplicativo vai oferecer a atualização quando ela for publicada.",
+        "Os bundles da CTRL 27 precisam de uma nova versão para esta build do jogo. Até lá, a skin não vai ficar certa. Este aplicativo vai oferecer a atualização quando ela for publicada.",
     },
     gameTooOld: {
       status: "Atualização do jogo necessária",

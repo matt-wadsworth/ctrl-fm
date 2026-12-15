@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { AppUpdateDetails } from "./components/AppUpdateDetails";
+import { InstallationPreview } from "./components/InstallationPreview";
 import { ProgressOverlay } from "./components/ProgressOverlay";
 import { TitleBar, type Tab } from "./components/TitleBar";
 import { Button, Dialog, FileList, Notice } from "./components/ui";
@@ -18,6 +20,7 @@ import type {
 import { Changelog } from "./screens/Changelog";
 import { Extras } from "./screens/Extras";
 import { FirstRun } from "./screens/FirstRun";
+import { diagnostics } from "./lib/diagnostics";
 import { Home } from "./screens/Home";
 import { Settings } from "./screens/Settings";
 
@@ -33,7 +36,7 @@ interface Task {
 interface Prompt {
   title: string;
   body: ReactNode;
-  confirm?: { label: string; danger?: boolean; run: () => void };
+  confirm?: { label: string; dismiss?: string; danger?: boolean; run: () => void };
 }
 
 export function App() {
@@ -47,6 +50,7 @@ export function App() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<EngineError | null>(null);
   const [task, setTask] = useState<Task | null>(null);
+  const [review, setReview] = useState<Snapshot | null>(null);
   const [prompt, setPrompt] = useState<Prompt | null>(null);
   const [appUpdate, setAppUpdate] = useState<AppUpdate | null>(null);
   const [checkingAppUpdate, setCheckingAppUpdate] = useState(false);
@@ -54,6 +58,44 @@ export function App() {
   const [maximised, setMaximised] = useState(false);
   const [trophies, setTrophies] = useState<TrophyStatus | null>(null);
   const requests = useRef(0);
+  const recentErrors = useRef<EngineError["code"][]>([]);
+  const [launching, setLaunching] = useState(false);
+
+  useEffect(() => {
+    if (error) recentErrors.current = [...recentErrors.current.slice(-4), error.code];
+  }, [error]);
+
+  const copyDiagnostics = async () => {
+    const report = diagnostics(snapshot, recentErrors.current);
+    const body = <pre className="selectable whitespace-pre-wrap text-xs">{report}</pre>;
+    try {
+      await navigator.clipboard.writeText(report);
+      setPrompt({ title: t.tools.copied, body });
+    } catch {
+      setPrompt({ title: t.tools.copyManually, body });
+    }
+  };
+
+  const launchGame = async () => {
+    setLaunching(true);
+    setError(null);
+    try {
+      await (await api()).launchGame();
+    } catch (failure) {
+      setLaunching(false);
+      setError(toEngineError(failure));
+    }
+  };
+
+  useEffect(() => {
+    if (!launching) return;
+    if (snapshot?.gameRunning) {
+      setLaunching(false);
+      return;
+    }
+    const timeout = window.setTimeout(() => setLaunching(false), 15000);
+    return () => window.clearTimeout(timeout);
+  }, [launching, snapshot?.gameRunning]);
 
   const refresh = useCallback(async (fetchManifest: boolean) => {
     const request = ++requests.current;
@@ -67,6 +109,34 @@ export function App() {
       if (request === requests.current) setLoading(false);
     }
   }, []);
+
+  // Only refresh the file plan when FM exits. Polls never fetch a manifest or hash files.
+  useEffect(() => {
+    if (!snapshot?.game || task || loading) return;
+    let stopped = false;
+    let timer: number;
+    const poll = async () => {
+      try {
+        const running = await (await api()).gameRunning();
+        if (!stopped && running !== snapshot.gameRunning) {
+          if (running) setSnapshot({ ...snapshot, gameRunning: true });
+          else {
+            setError((previous) => previous?.code === "gameRunning" ? null : previous);
+            void refresh(false);
+          }
+          return;
+        }
+      } catch {
+        // A transient process query failure leaves the manual refresh available.
+      }
+      if (!stopped) timer = window.setTimeout(poll, 3000);
+    };
+    timer = window.setTimeout(poll, launching ? 800 : 3000);
+    return () => {
+      stopped = true;
+      window.clearTimeout(timer);
+    };
+  }, [snapshot, task, loading, launching, refresh]);
 
   const checkAppUpdate = useCallback(async (announce: boolean) => {
     setCheckingAppUpdate(true);
@@ -129,6 +199,7 @@ export function App() {
   const begin = (kind: TaskKind) => {
     setError(null);
     setPrompt(null);
+    setReview(null);
     setTask({ kind, progress: null, log: [], cancelling: false });
   };
 
@@ -137,10 +208,11 @@ export function App() {
     await refresh(false);
   };
 
-  const runInstall = async (force: boolean) => {
+  const runInstall = async (reviewed: Snapshot) => {
+    if (!reviewed.preview) return;
     begin("install");
     try {
-      const report = await (await api()).install(force);
+      const report = await (await api()).install(reviewed.home === "gameUpdated", reviewed.preview.reviewId);
       await finish();
       setPrompt({
         title: d.installed.title(report.version),
@@ -199,11 +271,23 @@ export function App() {
     }
   };
 
-  const runAppUpdate = async () => {
-    if (!appUpdate) return;
+  const askAppUpdate = () => {
+    if (!appUpdate || task) return;
+    setPrompt({
+      title: t.update.title,
+      body: <AppUpdateDetails update={appUpdate} />,
+      confirm: {
+        label: t.update.now,
+        dismiss: t.update.later,
+        run: () => void runAppUpdate(appUpdate),
+      },
+    });
+  };
+
+  const runAppUpdate = async (update: AppUpdate) => {
     begin("appUpdate");
     try {
-      await appUpdate.install((percent) =>
+      await update.install((percent, transfer) =>
         setTask((current) =>
           current
             ? {
@@ -211,14 +295,17 @@ export function App() {
                 progress: {
                   step: "downloading",
                   label: percent === 100 ? t.progress.restarting : t.progress.downloadingApp,
-                  detail: `CTRL Companion ${appUpdate.version}`,
+                  detail: `CTRL Companion ${update.version}`,
                   percent: percent ?? 0,
+                  transfer,
                   cancellable: false,
                 },
               }
             : current,
         ),
       );
+      setAppUpdate(null);
+      await finish();
     } catch (failure) {
       setTask(null);
       setError({
@@ -230,20 +317,8 @@ export function App() {
     }
   };
 
-  const askInstallAnyway = () => {
-    if (!snapshot) return;
-    setPrompt({
-      title: d.installAnyway.title,
-      body: (
-        <>
-          <p>{d.installAnyway.body(snapshot.latestVersion ?? "")}</p>
-          <FileList names={snapshot.blocked} />
-          <p>{d.installAnyway.risk}</p>
-          <p>{d.installAnyway.safer}</p>
-        </>
-      ),
-      confirm: { label: d.installAnyway.confirm, danger: true, run: () => void runInstall(true) },
-    });
+  const reviewInstall = () => {
+    if (snapshot?.preview && !loading && !snapshot.gameRunning) setReview(snapshot);
   };
 
   const askRestore = () =>
@@ -507,15 +582,17 @@ export function App() {
         onToggleMaximise={() => void api().then((client) => client.toggleMaximise())}
         onClose={() => void api().then((client) => client.close())}
         appUpdate={appUpdate?.version ?? null}
-        onAppUpdate={() => void runAppUpdate()}
+        onAppUpdate={askAppUpdate}
       />
 
-      <main className="relative flex min-h-0 flex-1 flex-col">
+      <div className="relative flex min-h-0 flex-1 flex-col">
+      <main className="contents" inert={task !== null}>
         {tab === "home" &&
           (firstRun && snapshot ? (
             <FirstRun
               snapshot={snapshot}
               error={error}
+              onCopyDiagnostics={copyDiagnostics}
               onPickGame={(path) => void chooseFolder("game", path)}
               onBrowseGame={() => void chooseFolder("game")}
               onBrowseUser={() => void chooseFolder("user")}
@@ -526,14 +603,16 @@ export function App() {
               loading={loading}
               error={error}
               appUpdate={appUpdate}
-              onInstall={() => void runInstall(false)}
-              onInstallAnyway={askInstallAnyway}
+              onCopyDiagnostics={copyDiagnostics}
+              onLaunch={launchGame}
+              launching={launching}
+              onInstall={reviewInstall}
               onRefresh={() => {
                 setError(null);
                 void refresh(true);
               }}
               onChangelog={() => setTab("changelog")}
-              onAppUpdate={() => void runAppUpdate()}
+              onAppUpdate={askAppUpdate}
               onRelaunchElevated={() => void api().then((client) => client.relaunchElevated())}
               onOpenLink={openLink}
               onVerify={askVerify}
@@ -560,6 +639,7 @@ export function App() {
             appUpdate={appUpdate}
             checkingAppUpdate={checkingAppUpdate}
             appUpdateNote={appUpdateNote}
+            onCopyDiagnostics={copyDiagnostics}
             onChangeGame={() => void chooseFolder("game")}
             onChangeUser={() => void chooseFolder("user")}
             onOpenFolder={(which) => void openFolder(which)}
@@ -567,9 +647,11 @@ export function App() {
             onVerify={askVerify}
             onUninstall={askUninstall}
             onCheckAppUpdate={() => void checkAppUpdate(true)}
-            onAppUpdate={() => void runAppUpdate()}
+            onAppUpdate={askAppUpdate}
           />
         )}
+
+      </main>
 
         {task && (
           <ProgressOverlay
@@ -580,7 +662,16 @@ export function App() {
             onCancel={() => void cancelTask()}
           />
         )}
-      </main>
+      </div>
+
+      {/* A refreshed snapshot invalidates the plan the user was reviewing. */}
+      {review && review === snapshot && !loading && !task && (
+        <InstallationPreview
+          snapshot={review}
+          onClose={() => setReview(null)}
+          onConfirm={() => void runInstall(review)}
+        />
+      )}
 
       {prompt && !task && (
         <Dialog
@@ -589,7 +680,9 @@ export function App() {
           actions={
             prompt.confirm ? (
               <>
-                <Button onClick={() => setPrompt(null)}>{t.common.cancel}</Button>
+                <Button data-initial-focus={prompt.confirm.dismiss ? true : undefined} onClick={() => setPrompt(null)}>
+                  {prompt.confirm.dismiss ?? t.common.cancel}
+                </Button>
                 <Button variant={prompt.confirm.danger ? "danger" : "primary"} onClick={prompt.confirm.run}>
                   {prompt.confirm.label}
                 </Button>
