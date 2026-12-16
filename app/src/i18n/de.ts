@@ -63,6 +63,7 @@ const de: Strings = {
     verifyGameFiles: "Spieldateien prüfen",
     updateTheApp: "App aktualisieren",
     openManualSteps: "Manuelle Schritte öffnen",
+    troubleshooting: "Problembehandlung",
     or: (items: string[]) =>
       items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} oder ${items[items.length - 1]}`,
   },
@@ -112,6 +113,7 @@ const de: Strings = {
     viewChangelog: "Änderungsprotokoll ansehen",
     failed: "Das hat nicht geklappt",
     restartAsAdmin: "Als Administrator neu starten",
+    openWindowsSecurity: "Windows-Sicherheit öffnen",
     howToVerify: "So prüfst du die Spieldateien",
 
     facts: {
@@ -496,8 +498,10 @@ const de: Strings = {
     hintAdmin: "Starte CTRL Companion als Administrator neu und versuche es erneut.",
     hintMac:
       "Öffne Systemeinstellungen > Datenschutz & Sicherheit > App-Verwaltung, erlaube CTRL Companion und versuche es erneut.",
+    hintDefender:
+      "Die Windows-Sicherheit blockiert den Ordner mit dem überwachten Ordnerzugriff. Öffne Windows-Sicherheit > Viren- & Bedrohungsschutz > Ransomware-Schutz verwalten > App durch überwachten Ordnerzugriff zulassen, füge CTRL Companion hinzu und versuche es erneut.",
     hintFolder:
-      "Prüfe, ob der Ordner existiert und nicht schreibgeschützt ist, oder wähle in den Einstellungen einen anderen Ordner.",
+      "Möglicherweise blockiert ein Virenschutz oder Ransomware-Schutz den Ordner. Lass CTRL Companion dort zu oder wähle in den Einstellungen einen anderen Ordner.",
     blocked: (count: number) =>
       count === 1
         ? "1 Spieldatei passt zu keiner unterstützten Spielversion. Das Spiel wurde aktualisiert oder eine andere Mod hat sie geändert."

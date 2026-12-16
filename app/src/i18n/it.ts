@@ -63,6 +63,7 @@ const it: Strings = {
     verifyGameFiles: "Verifica i file del gioco",
     updateTheApp: "Aggiorna l’app",
     openManualSteps: "Apri i passaggi manuali",
+    troubleshooting: "Risoluzione dei problemi",
     or: (items: string[]) => items.join(" o "),
   },
 
@@ -111,6 +112,7 @@ const it: Strings = {
     viewChangelog: "Vedi le modifiche",
     failed: "Non ha funzionato",
     restartAsAdmin: "Riavvia come amministratore",
+    openWindowsSecurity: "Apri Sicurezza di Windows",
     howToVerify: "Come verificare i file del gioco",
 
     facts: {
@@ -479,8 +481,10 @@ const it: Strings = {
       "Game Pass tiene bloccata questa cartella, quindi CTRL Companion non può modificarla. Usa invece i passaggi manuali nel README.",
     hintAdmin: "Riavvia CTRL Companion come amministratore e riprova.",
     hintMac: "Apri Impostazioni di Sistema > Privacy e sicurezza > Gestione app, consenti CTRL Companion, poi riprova.",
+    hintDefender:
+      "Sicurezza di Windows la blocca con l’accesso alle cartelle controllato. Apri Sicurezza di Windows > Protezione da virus e minacce > Gestisci protezione ransomware > Consenti app tramite accesso alle cartelle controllato, aggiungi CTRL Companion, poi riprova.",
     hintFolder:
-      "Controlla che la cartella esista e non sia di sola lettura, oppure scegli un’altra cartella nelle Impostazioni.",
+      "Un antivirus o la protezione ransomware potrebbe bloccarla. Consenti lì CTRL Companion oppure scegli un’altra cartella nelle Impostazioni.",
     blocked: (count: number) =>
       count === 1
         ? "1 file del gioco non corrisponde a nessuna build del gioco supportata. Il gioco si è aggiornato, oppure un’altra mod l’ha modificato."

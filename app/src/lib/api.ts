@@ -63,6 +63,7 @@ export function toEngineError(error: unknown): EngineError {
       code: known.code ?? "other",
       message: String(known.message),
       names: Array.isArray(known.names) ? known.names : [],
+      fix: known.fix ?? undefined,
     };
   }
   return { code: "other", message: error instanceof Error ? error.message : String(error), names: [] };

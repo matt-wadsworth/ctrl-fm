@@ -96,7 +96,7 @@ export function useI18n(): I18n {
 }
 
 // The engine writes its messages in English, from the templates in
-// core/src/error.rs and core/src/apply.rs. Each pattern below matches one of
+// core/src/error.rs. Each pattern below matches one of
 // them, so the app can show it in the chosen language. Keep them in step.
 const engineMessages: Array<[RegExp, (t: Strings["engine"], match: string[], all: Strings) => string]> = [
   [/^The installation plan changed\. Review the updated details and try again\.$/, (_, _m, all) => all.preview.changed],
@@ -111,7 +111,8 @@ const engineMessages: Array<[RegExp, (t: Strings["engine"], match: string[], all
   [/^CTRL Companion cannot write to (.+)\. (Game Pass keeps this folder locked.*)$/s, (t, m) => t.notWritable(m[1], t.hintGamePass)],
   [/^CTRL Companion cannot write to (.+)\. (Restart CTRL Companion as administrator.*)$/s, (t, m) => t.notWritable(m[1], t.hintAdmin)],
   [/^CTRL Companion cannot write to (.+)\. (Open System Settings.*)$/s, (t, m) => t.notWritable(m[1], t.hintMac)],
-  [/^CTRL Companion cannot write to (.+)\. (Check the folder exists.*)$/s, (t, m) => t.notWritable(m[1], t.hintFolder)],
+  [/^CTRL Companion cannot write to (.+)\. (Windows Security is blocking it.*)$/s, (t, m) => t.notWritable(m[1], t.hintDefender)],
+  [/^CTRL Companion cannot write to (.+)\. (Antivirus or ransomware protection.*)$/s, (t, m) => t.notWritable(m[1], t.hintFolder)],
   [/^(\d+) game file\(s\) do not match a supported game build\./, (t, m) => t.blocked(Number(m[1]))],
   [/^(\d+) game file\(s\) are missing\./, (t, m) => t.missingGameFiles(Number(m[1]))],
   [/^Cancelled\. Nothing was changed\.$/, (t) => t.cancelled],

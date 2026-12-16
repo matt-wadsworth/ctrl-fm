@@ -63,6 +63,7 @@ const es: Strings = {
     verifyGameFiles: "Verificar archivos del juego",
     updateTheApp: "Actualizar la aplicación",
     openManualSteps: "Abrir los pasos manuales",
+    troubleshooting: "Solución de problemas",
     or: (items: string[]) =>
       items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} o ${items[items.length - 1]}`,
   },
@@ -112,6 +113,7 @@ const es: Strings = {
     viewChangelog: "Ver registro de cambios",
     failed: "No ha funcionado",
     restartAsAdmin: "Reiniciar como administrador",
+    openWindowsSecurity: "Abrir Seguridad de Windows",
     howToVerify: "Cómo verificar los archivos del juego",
 
     facts: {
@@ -495,7 +497,10 @@ const es: Strings = {
     hintAdmin: "Reinicia CTRL Companion como administrador y vuelve a intentarlo.",
     hintMac:
       "Abre Ajustes del Sistema > Privacidad y seguridad > Gestión de apps, permite CTRL Companion y vuelve a intentarlo.",
-    hintFolder: "Comprueba que la carpeta existe y no es de solo lectura, o elige otra carpeta en Ajustes.",
+    hintDefender:
+      "Seguridad de Windows la bloquea con el Acceso controlado a carpetas. Abre Seguridad de Windows > Protección antivirus y contra amenazas > Administrar la protección contra ransomware > Permitir una aplicación a través de Acceso controlado a carpetas, añade CTRL Companion y vuelve a intentarlo.",
+    hintFolder:
+      "Puede que el antivirus o la protección contra ransomware la esté bloqueando. Permite CTRL Companion allí o elige otra carpeta en Ajustes.",
     blocked: (count: number) =>
       count === 1
         ? "1 archivo del juego no coincide con ninguna versión compatible del juego. El juego se ha actualizado, u otro mod lo ha cambiado."

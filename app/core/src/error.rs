@@ -2,6 +2,50 @@ use std::path::PathBuf;
 
 pub type Result<T> = std::result::Result<T, Error>;
 
+/// What the user has to do about a folder the app cannot write to. The
+/// window picks its button from this.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Fix {
+    /// Game Pass locks the game folder. Only the manual steps work.
+    GamePass,
+    Admin,
+    MacPermission,
+    /// Controlled folder access is on and is blocking the app.
+    Defender,
+    /// Nothing specific was found. Security software is the usual cause.
+    Security,
+}
+
+impl Fix {
+    pub fn code(self) -> &'static str {
+        match self {
+            Fix::GamePass => "gamePass",
+            Fix::Admin => "admin",
+            Fix::MacPermission => "macPermission",
+            Fix::Defender => "defender",
+            Fix::Security => "security",
+        }
+    }
+
+    pub fn hint(self) -> &'static str {
+        match self {
+            Fix::GamePass => {
+                "Game Pass keeps this folder locked, so CTRL Companion cannot change it. Use the manual steps in the README instead."
+            }
+            Fix::Admin => "Restart CTRL Companion as administrator and try again.",
+            Fix::MacPermission => {
+                "Open System Settings > Privacy & Security > App Management, allow CTRL Companion, then try again."
+            }
+            Fix::Defender => {
+                "Windows Security is blocking it with Controlled folder access. Open Windows Security > Virus & threat protection > Manage ransomware protection > Allow an app through Controlled folder access, add CTRL Companion, then try again."
+            }
+            Fix::Security => {
+                "Antivirus or ransomware protection may be blocking it. Allow CTRL Companion there, or choose another folder in Settings."
+            }
+        }
+    }
+}
+
 /// Every message names the next step, so the UI can show it as written.
 /// The window translates these by matching the English text, in
 /// `src/i18n/index.tsx`. Change both together.
@@ -36,8 +80,8 @@ pub enum Error {
     #[error("Free at least {mb} MB on the drive containing {path} and try again.")]
     InsufficientSpace { mb: u64, path: PathBuf },
 
-    #[error("CTRL Companion cannot write to {path}. {hint}")]
-    NotWritable { path: PathBuf, hint: String },
+    #[error("CTRL Companion cannot write to {path}. {hint}", hint = .fix.hint())]
+    NotWritable { path: PathBuf, fix: Fix },
 
     #[error("{} game file(s) do not match a supported game build. The game has updated, or another mod has changed them.", names.len())]
     Blocked { names: Vec<String> },
@@ -96,6 +140,14 @@ impl Error {
         match self {
             Error::Blocked { names } | Error::MissingGameFiles { names } => names,
             _ => &[],
+        }
+    }
+
+    /// The way out of a folder that cannot be written to.
+    pub fn fix(&self) -> Option<Fix> {
+        match self {
+            Error::NotWritable { fix, .. } => Some(*fix),
+            _ => None,
         }
     }
 

@@ -7,6 +7,8 @@ import { formatBytes, formatDate } from "../lib/format";
 import type { AppUpdate, EngineError, Snapshot } from "../lib/types";
 
 const MANUAL_STEPS = "https://github.com/matt-wadsworth/ctrl-fm#manual-install";
+const TROUBLESHOOTING = "https://github.com/matt-wadsworth/ctrl-fm#troubleshooting";
+const WINDOWS_SECURITY = "windowsdefender://ransomwareprotection";
 const VERIFY_FILES = "https://help.steampowered.com/en/faqs/view/0C48-FCBD-DA71-93EB";
 
 interface HomeProps {
@@ -260,14 +262,24 @@ export function Home(props: HomeProps) {
                 title={t.home.failed}
                 actions={
                   <>
-                    {error.code === "notWritable" && snapshot?.platform === "win" && !snapshot.game?.protected && (
+                    {error.fix === "admin" && (
                       <Button size="sm" variant="primary" onClick={props.onRelaunchElevated}>
                         {t.home.restartAsAdmin}
                       </Button>
                     )}
-                    {error.code === "notWritable" && snapshot?.game?.protected && (
+                    {error.fix === "gamePass" && (
                       <Button size="sm" onClick={() => props.onOpenLink(MANUAL_STEPS)}>
                         {t.common.openManualSteps}
+                      </Button>
+                    )}
+                    {error.fix === "defender" && (
+                      <Button size="sm" variant="primary" onClick={() => props.onOpenLink(WINDOWS_SECURITY)}>
+                        {t.home.openWindowsSecurity}
+                      </Button>
+                    )}
+                    {(error.fix === "defender" || error.fix === "security") && (
+                      <Button size="sm" onClick={() => props.onOpenLink(TROUBLESHOOTING)}>
+                        {t.common.troubleshooting}
                       </Button>
                     )}
                     {error.code === "missingGameFiles" && canVerify && (

@@ -149,6 +149,8 @@ export interface EngineError {
     | "other";
   message: string;
   names: string[];
+  /** How to get past a folder the app cannot write to. From core/src/error.rs. */
+  fix?: "gamePass" | "admin" | "macPermission" | "defender" | "security";
 }
 
 // Trophy packs. Keep in step with core/src/trophies.rs.

@@ -66,6 +66,7 @@ const tr: Strings = {
     verifyGameFiles: "Oyun dosyalarını doğrula",
     updateTheApp: "Uygulamayı güncelle",
     openManualSteps: "Elle kurulum adımlarını aç",
+    troubleshooting: "Sorun giderme",
     or: (items: string[]) => items.join(" veya "),
   },
 
@@ -114,6 +115,7 @@ const tr: Strings = {
     viewChangelog: "Değişiklik günlüğünü gör",
     failed: "Bu işe yaramadı",
     restartAsAdmin: "Yönetici olarak yeniden başlat",
+    openWindowsSecurity: "Windows Güvenliği’ni aç",
     howToVerify: "Oyun dosyaları nasıl doğrulanır",
 
     facts: {
@@ -478,8 +480,10 @@ const tr: Strings = {
     hintAdmin: "CTRL Companion uygulamasını yönetici olarak yeniden başlatın ve yeniden deneyin.",
     hintMac:
       "Sistem Ayarları > Gizlilik ve Güvenlik > Uygulama Yönetimi bölümünü açın, CTRL Companion uygulamasına izin verin, sonra yeniden deneyin.",
+    hintDefender:
+      "Windows Güvenliği, Denetimli klasör erişimi ile bu klasörü engelliyor. Windows Güvenliği > Virüs ve tehdit koruması > Fidye yazılımı korumasını yönet > Bir uygulamaya Denetimli klasör erişimi üzerinden izin ver bölümünü açın, CTRL Companion uygulamasını ekleyin ve yeniden deneyin.",
     hintFolder:
-      "Klasörün var olduğunu ve salt okunur olmadığını denetleyin ya da Ayarlar bölümünden başka bir klasör seçin.",
+      "Virüsten koruma veya fidye yazılımı koruması engelliyor olabilir. Orada CTRL Companion uygulamasına izin verin ya da Ayarlar bölümünden başka bir klasör seçin.",
     blocked: (count: number) =>
       count === 1
         ? "1 oyun dosyası desteklenen hiçbir oyun sürümüyle eşleşmiyor. Oyun güncellendi veya başka bir mod bu dosyayı değiştirdi."

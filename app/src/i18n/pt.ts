@@ -64,6 +64,7 @@ const pt: Strings = {
     verifyGameFiles: "Verificar arquivos do jogo",
     updateTheApp: "Atualizar o aplicativo",
     openManualSteps: "Abrir os passos manuais",
+    troubleshooting: "Solução de problemas",
     or: (items: string[]) => items.join(" ou "),
   },
 
@@ -112,6 +113,7 @@ const pt: Strings = {
     viewChangelog: "Ver alterações",
     failed: "Não deu certo",
     restartAsAdmin: "Reiniciar como administrador",
+    openWindowsSecurity: "Abrir a Segurança do Windows",
     howToVerify: "Como verificar os arquivos do jogo",
 
     facts: {
@@ -484,7 +486,10 @@ const pt: Strings = {
     hintAdmin: "Reinicie o CTRL Companion como administrador e tente de novo.",
     hintMac:
       "Abra Ajustes do Sistema > Privacidade e Segurança > Gerenciamento de Apps, permita o CTRL Companion e tente de novo.",
-    hintFolder: "Confira se a pasta existe e não é somente leitura, ou escolha outra pasta em Configurações.",
+    hintDefender:
+      "A Segurança do Windows está bloqueando a pasta com o Acesso controlado a pastas. Abra Segurança do Windows > Proteção contra vírus e ameaças > Gerenciar proteção contra ransomware > Permitir um aplicativo pelo Acesso controlado a pastas, adicione o CTRL Companion e tente de novo.",
+    hintFolder:
+      "Um antivírus ou a proteção contra ransomware pode estar bloqueando a pasta. Permita o CTRL Companion ali ou escolha outra pasta em Configurações.",
     blocked: (count: number) =>
       count === 1
         ? "1 arquivo do jogo não corresponde a nenhuma build do jogo compatível. O jogo foi atualizado, ou outro mod o alterou."

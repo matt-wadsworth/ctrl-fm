@@ -9,14 +9,14 @@ use serde::Serialize;
 use sha2::{Digest, Sha256};
 
 use crate::discover::GameInstall;
-use crate::error::{Error, IoContext, Result};
+use crate::error::{Error, Fix, IoContext, Result};
 use crate::gamever::{self, Compatibility};
 use crate::journal::{self, Journal, SkinJournal, NEW, OLD};
 use crate::manifest::{Bundle, Manifest};
 use crate::plan::{self, BundleStatus, Plan, SkinStatus};
 use crate::report::{Context, Meter, Step};
 use crate::state::{HashCache, Installed, PlacedBundle, PlacedFile, PlacedSkin, State};
-use crate::{net, process, util, Platform, SKIN_FOLDER};
+use crate::{defender, net, process, util, Platform, SKIN_FOLDER};
 
 #[derive(Clone, Copy, Debug, Default)]
 pub struct InstallOptions {
@@ -54,19 +54,17 @@ pub fn check_min_app(manifest: &Manifest, app_version: &str) -> Result<()> {
 }
 
 pub fn not_writable(path: &Path, game: Option<&GameInstall>, platform: Platform) -> Error {
-    let hint = match (game, platform) {
-        (Some(game), _) if game.protected => {
-            "Game Pass keeps this folder locked, so CTRL Companion cannot change it. Use the manual steps in the README instead."
-        }
-        (Some(_), Platform::Win) => "Restart CTRL Companion as administrator and try again.",
-        (Some(_), Platform::Mac) => {
-            "Open System Settings > Privacy & Security > App Management, allow CTRL Companion, then try again."
-        }
-        (None, _) => "Check the folder exists and is not read-only, or choose another folder in Settings.",
+    let fix = match (game, platform) {
+        (Some(game), _) if game.protected => Fix::GamePass,
+        (Some(_), Platform::Win) => Fix::Admin,
+        (Some(_), Platform::Mac) => Fix::MacPermission,
+        // The user folder. Administrator rights do not help here.
+        (None, Platform::Win) if defender::controlled_folder_access() => Fix::Defender,
+        (None, _) => Fix::Security,
     };
     Error::NotWritable {
         path: path.to_path_buf(),
-        hint: hint.to_string(),
+        fix,
     }
 }
 

@@ -63,6 +63,7 @@ const fr: Strings = {
     verifyGameFiles: "Vérifier les fichiers du jeu",
     updateTheApp: "Mettre à jour l’application",
     openManualSteps: "Ouvrir les étapes manuelles",
+    troubleshooting: "Dépannage",
     or: (items: string[]) =>
       items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} ou ${items[items.length - 1]}`,
   },
@@ -112,6 +113,7 @@ const fr: Strings = {
     viewChangelog: "Voir le journal des modifications",
     failed: "Ça n’a pas fonctionné",
     restartAsAdmin: "Redémarrer en tant qu’administrateur",
+    openWindowsSecurity: "Ouvrir Sécurité Windows",
     howToVerify: "Comment vérifier les fichiers du jeu",
 
     facts: {
@@ -504,8 +506,10 @@ const fr: Strings = {
     hintAdmin: "Redémarrez CTRL Companion en tant qu’administrateur et réessayez.",
     hintMac:
       "Ouvrez Réglages Système > Confidentialité et sécurité > Gestion des apps, autorisez CTRL Companion, puis réessayez.",
+    hintDefender:
+      "Sécurité Windows le bloque avec le dispositif d’accès contrôlé aux dossiers. Ouvrez Sécurité Windows > Protection contre les virus et menaces > Gérer la protection contre les ransomware > Autoriser une application via un dispositif d’accès contrôlé aux dossiers, ajoutez CTRL Companion, puis réessayez.",
     hintFolder:
-      "Vérifiez que le dossier existe et n’est pas en lecture seule, ou choisissez un autre dossier dans les Paramètres.",
+      "Un antivirus ou une protection contre les ransomware le bloque peut-être. Autorisez-y CTRL Companion ou choisissez un autre dossier dans les Paramètres.",
     blocked: (count: number) =>
       count <= 1
         ? `${n(count)} fichier du jeu ne correspond à aucune version du jeu prise en charge. Le jeu a été mis à jour, ou un autre mod l’a modifié.`

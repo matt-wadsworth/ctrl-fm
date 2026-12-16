@@ -72,6 +72,7 @@ const en = {
     verifyGameFiles: "Verify game files",
     updateTheApp: "Update the app",
     openManualSteps: "Open the manual steps",
+    troubleshooting: "Troubleshooting",
     /** Joins a list of game versions: "27.1.1 or 27.1.3". */
     or: (items: string[]) => items.join(" or "),
   },
@@ -122,6 +123,7 @@ const en = {
     viewChangelog: "View changelog",
     failed: "That did not work",
     restartAsAdmin: "Restart as administrator",
+    openWindowsSecurity: "Open Windows Security",
     howToVerify: "How to verify game files",
 
     facts: {
@@ -477,7 +479,10 @@ const en = {
       "Game Pass keeps this folder locked, so CTRL Companion cannot change it. Use the manual steps in the README instead.",
     hintAdmin: "Restart CTRL Companion as administrator and try again.",
     hintMac: "Open System Settings > Privacy & Security > App Management, allow CTRL Companion, then try again.",
-    hintFolder: "Check the folder exists and is not read-only, or choose another folder in Settings.",
+    hintDefender:
+      "Windows Security is blocking it with Controlled folder access. Open Windows Security > Virus & threat protection > Manage ransomware protection > Allow an app through Controlled folder access, add CTRL Companion, then try again.",
+    hintFolder:
+      "Antivirus or ransomware protection may be blocking it. Allow CTRL Companion there, or choose another folder in Settings.",
     blocked: (count: number) =>
       count === 1
         ? "1 game file does not match a supported game build. The game has updated, or another mod has changed it."

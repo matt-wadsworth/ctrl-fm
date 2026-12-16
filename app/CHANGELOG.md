@@ -9,6 +9,15 @@ fails when the version being tagged has no entry here.
 
 ## [Unreleased]
 
+### Changed
+
+- When Windows Security's Controlled folder access blocks the skin folder, Companion says so, lists the steps to allow the app and offers a button that opens Windows Security.
+- The message for a user data folder Companion cannot write to now points at antivirus and ransomware protection, with a link to the troubleshooting steps. It no longer suggests checking for a read-only folder.
+
+### Fixed
+
+- Restart as administrator is offered only when the game folder is blocked. It no longer appears for the user data folder, where it does not help.
+
 ## [0.3.0] - 15 December 2026
 
 ### Added

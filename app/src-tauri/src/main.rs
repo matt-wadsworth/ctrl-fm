@@ -46,12 +46,15 @@ struct UiError {
     code: String,
     message: String,
     names: Vec<String>,
+    /// How to get past a folder that cannot be written to.
+    fix: Option<&'static str>,
 }
 
 impl From<Error> for UiError {
     fn from(error: Error) -> Self {
         Self {
             code: error.code().to_string(),
+            fix: error.fix().map(|fix| fix.code()),
             names: error.names().to_vec(),
             message: error.to_string(),
         }
@@ -397,7 +400,8 @@ fn open_trophy_folder(app: AppHandle, path: PathBuf) -> UiResult<()> {
 }
 
 /// Opens a link in the browser. Only the project's own pages and the pages
-/// it recommends are allowed.
+/// it recommends are allowed, plus the ransomware protection page of
+/// Windows Security.
 #[tauri::command]
 fn open_link(app: AppHandle, url: String) -> UiResult<()> {
     const ALLOWED: &[&str] = &[
@@ -405,7 +409,8 @@ fn open_link(app: AppHandle, url: String) -> UiResult<()> {
         "https://help.steampowered.com/",
         "https://sortitoutsi.net/",
     ];
-    if !ALLOWED.iter().any(|prefix| url.starts_with(prefix)) {
+    const WINDOWS_SECURITY: &str = "windowsdefender://ransomwareprotection";
+    if url != WINDOWS_SECURITY && !ALLOWED.iter().any(|prefix| url.starts_with(prefix)) {
         return Err(UiError::other("That link is not one CTRL Companion opens."));
     }
     app.opener()
@@ -464,7 +469,7 @@ fn steam_game_id() -> UiResult<String> {
 }
 
 /// Starts the app again with administrator rights. Offered only after a
-/// write probe on the game folder has failed.
+/// write probe on the game folder has failed, never for the user folder.
 #[tauri::command]
 fn relaunch_elevated(app: AppHandle) -> UiResult<()> {
     #[cfg(windows)]

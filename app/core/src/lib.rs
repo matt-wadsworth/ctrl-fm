@@ -5,6 +5,7 @@
 //! here so it can be tested against temporary folders.
 
 pub mod apply;
+pub mod defender;
 pub mod discover;
 pub mod error;
 pub mod gamever;
