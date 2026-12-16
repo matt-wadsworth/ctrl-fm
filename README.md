@@ -87,6 +87,38 @@ The full ZIPs stay on every release for anyone who prefers to copy files by hand
 
 If you installed by hand and later use CTRL Companion, it recognises the files and updates them. It has no backup of bundles it did not replace itself, so to go back to the originals use Steam's **Verify integrity of game files**.
 
+## Troubleshooting
+
+### CTRL Companion cannot write to a folder
+
+The message names the folder. What to do depends on which one it is.
+
+**The game folder** (it ends in `StandaloneWindows64` or `StandaloneOSX`)
+
+- Windows: choose **Restart as administrator** in the app, then install again.
+- macOS: allow CTRL Companion in **System Settings > Privacy & Security > App Management**.
+- Game Pass: the folder is locked and the app cannot change it. Use the [manual install](#manual-install).
+
+**Your user data folder** (it ends in `Football Manager 27\skins`)
+
+Security software is almost always the cause. Running as administrator does not help, and the read-only tick box on a Windows folder has no effect, so leave both alone.
+
+1. Open **Windows Security > Virus & threat protection > Manage ransomware protection**.
+2. If **Controlled folder access** is on, choose **Allow an app through Controlled folder access > Add an allowed app > Recently blocked apps** and pick CTRL Companion.
+3. Install again.
+
+If you use another antivirus, look for CTRL Companion in its blocked or quarantined list and allow it there.
+
+### The user data folder is inside OneDrive
+
+If the folder in the message contains `OneDrive` and allowing the app did not help, move the game's user data out of OneDrive:
+
+1. Close Football Manager 27. Copy the `Football Manager 27` folder from `OneDrive\Documents\Sports Interactive` to a plain folder such as `C:\FM27`.
+2. In Steam, right-click the game and choose **Properties > General > Launch Options**. Enter `--user_data_location="C:\FM27"`.
+3. Open CTRL Companion again. It reads the launch option and uses the new folder.
+
+Do not change the folder only in the app's Settings. The skin would install, but the game would keep looking in the old folder.
+
 ## Uninstall
 
 With the app: switch to the default skin in the game's Preferences, close the game, then choose **Settings > Uninstall** in CTRL Companion.
